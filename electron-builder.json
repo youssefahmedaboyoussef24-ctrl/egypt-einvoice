@@ -1,0 +1,48 @@
+{
+  "appId": "com.egyptianeinvoice.app",
+  "productName": "Egyptian E-Invoicing System",
+  "publish": {
+    "provider": "github",
+    "releaseType": "release"
+  },
+  "directories": {
+    "output": "release",
+    "buildResources": "build"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "backend/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": "build/icons",
+      "to": "icons",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "databases",
+      "to": "databases",
+      "filter": ["**/*"]
+    }
+  ],
+  "win": {
+    "target": [
+      "nsis"
+    ],
+    "icon": "public/icon.ico"
+  },
+  "mac": {
+    "target": [
+      "dmg"
+    ],
+    "icon": "public/icon.icns"
+  },
+  "linux": {
+    "target": [
+      "AppImage"
+    ],
+    "icon": "public/icon.png"
+  }
+}

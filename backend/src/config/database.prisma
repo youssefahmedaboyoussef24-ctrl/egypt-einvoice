@@ -1,0 +1,141 @@
+// This is your Prisma schema file
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Company {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  arabicName String?
+  taxNumber String   @unique
+  address   String?
+  phone     String?
+  email     String?
+  isTrialMode Boolean @default(true)
+  trialInvoices Int @default(0)
+  createdAt DateTime @default(now())
+  lastLogin DateTime @default(now())
+
+  // Relations
+  users      User[]
+  invoices   Invoice[]
+  products   Product[]
+  customers  Customer[]
+  suppliers  Supplier[]
+  accounts   Account[]
+  transactions Transaction[]
+  journals    Journal[]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  password  String
+  role      String   @default("user")
+  company   Company  @relation(fields: [companyId], references: [id])
+  companyId Int
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  name        String
+  description String?
+  price       Float
+  company     Company  @relation(fields: [companyId], references: [id])
+  companyId   Int
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  taxNumber String?
+  address   String?
+  phone     String?
+  email     String?
+  company   Company  @relation(fields: [companyId], references: [id])
+  companyId Int
+  invoices  Invoice[]
+}
+
+model Supplier {
+  id        Int      @id @default(autoincrement())
+  name      String
+  taxNumber String?
+  address   String?
+  phone     String?
+  email     String?
+  company   Company  @relation(fields: [companyId], references: [id])
+  companyId Int
+}
+
+model Invoice {
+  id          Int      @id @default(autoincrement())
+  number      String   @unique
+  issueDate   DateTime
+  dueDate     DateTime?
+  status      String   @default("draft")
+  total       Float
+  company     Company  @relation(fields: [companyId], references: [id])
+  companyId   Int
+  customer    Customer @relation(fields: [customerId], references: [id])
+  customerId  Int
+  items       InvoiceItem[]
+}
+
+model InvoiceItem {
+  id          Int      @id @default(autoincrement())
+  quantity    Int
+  price       Float
+  total       Float
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id])
+  invoiceId   Int
+}
+
+model Account {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      String // Asset, Liability, Equity, Revenue, Expense
+  balance   Float    @default(0)
+  company   Company  @relation(fields: [companyId], references: [id])
+  companyId Int
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  description String
+  amount      Float
+  type        String // debit or credit
+  account     Account  @relation(fields: [accountId], references: [id])
+  accountId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  companyId   Int
+}
+
+model Journal {
+  id          Int      @id @default(autoincrement())
+  date        DateTime
+  description String
+  debitAccount  Account  @relation("DebitEntries", fields: [debitAccountId], references: [id])
+  debitAccountId Int
+  creditAccount Account  @relation("CreditEntries", fields: [creditAccountId], references: [id])
+  creditAccountId Int
+  amount      Float
+  company     Company  @relation(fields: [companyId], references: [id])
+  companyId   Int
+}
+
+model Settings {
+  id          Int      @id @default(autoincrement())
+  companyName String
+  language    String   @default("ar")
+  theme       String   @default("light")
+  currency    String   @default("EGP")
+}

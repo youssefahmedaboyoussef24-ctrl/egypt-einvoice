@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "outDir": "../dist_electron",
+    "moduleResolution": "node",
+    "allowJs": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "composite": true,
+    "rootDir": "..",
+    "baseUrl": "..",
+    "paths": {
+      "@/*": ["./*"]
+    },
+    "types": ["electron", "node", "../electron/types/sqlite3"]
+  },
+  "include": [
+    "**/*.ts",
+    "../types.ts",
+    "../src/constants/**/*.ts",
+    "../electron.ts",
+    "../backend/src/config/dbManager.ts"
+  ]
+}

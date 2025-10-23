@@ -1,0 +1,70 @@
+directories:
+  output: release
+  buildResources: build
+appId: com.ahmedmokhtar.einvoicing
+productName: نظام الفواتير الإلكترونية
+compression: maximum
+asar: true
+npmRebuild: true
+extraResources:
+  - from: build
+    to: build
+    filter:
+      - icons/**/*
+      - locales/**/*
+      - config/**/*
+files:
+  - filter:
+      - dist/**/*
+      - dist_electron/**/*
+      - node_modules/**/*
+asarUnpack:
+  - node_modules/sqlite3/**/*
+win:
+  target: dir
+  icon: build/icons/win/icon-256.png
+  artifactName: ${productName}-${version}.exe
+  verifyUpdateCodeSignature: false
+  signingHashAlgorithms: []
+  signAndEditExecutable: false
+  signDlls: false
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: نظام الفواتير الإلكترونية
+  installerIcon: build/icons/win/icon-256.png
+  uninstallerIcon: build/icons/win/icon-256.png
+  installerHeader: build/icons/win/icon-256.png
+  installerHeaderIcon: build/icons/win/icon-256.png
+  license: LICENSE.txt
+  installerSidebar: build/installer/sidebar.bmp
+  uninstallerSidebar: build/installer/sidebar.bmp
+mac:
+  target:
+    - dmg
+  category: public.app-category.business
+  icon: build/icons/mac/icon-512.png
+  darkModeSupport: true
+  hardenedRuntime: true
+  gatekeeperAssess: false
+linux:
+  target:
+    - AppImage
+    - deb
+    - rpm
+  icon: build/icons/linux
+  category: Office
+  desktop:
+    entry:
+      Name: نظام الفواتير الإلكترونية
+      Type: Application
+      Categories: Office;Finance;
+      StartupWMClass: egyptian-e-invoicing
+publish:
+  provider: github
+  releaseType: release
+electronVersion: 21.4.4

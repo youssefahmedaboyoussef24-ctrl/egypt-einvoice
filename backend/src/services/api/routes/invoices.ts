@@ -1,0 +1,129 @@
+import express from 'express';
+import { DatabaseService } from '../../database/DatabaseService';
+
+export default function invoicesRouter(db: DatabaseService) {
+  const router = express.Router();
+
+  // الحصول على قائمة الفواتير
+  router.get('/', async (req, res) => {
+    try {
+      const filters = req.query;
+      const invoices = await db.getInvoices(filters);
+      res.json({
+        status: 'success',
+        data: invoices,
+      });
+    } catch (error) {
+      res.status(500).json({
+        status: 'error',
+        message: error.message,
+      });
+    }
+  });
+
+  // إضافة فاتورة جديدة
+  router.post('/', async (req, res) => {
+    try {
+      const invoice = req.body;
+      const result = await db.createInvoice(invoice);
+      res.status(201).json({
+        status: 'success',
+        data: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        status: 'error',
+        message: error.message,
+      });
+    }
+  });
+
+  // الحصول على فاتورة محددة
+  router.get('/:id', async (req, res) => {
+    try {
+      const invoice = await db.getInvoiceById(req.params.id);
+      if (!invoice) {
+        return res.status(404).json({
+          status: 'error',
+          message: 'الفاتورة غير موجودة',
+        });
+      }
+      return res.json({
+        status: 'success',
+        data: invoice,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        status: 'error',
+        message: error.message,
+      });
+    }
+  });
+
+  // تحديث فاتورة
+  router.put('/:id', async (req, res) => {
+    try {
+      const updates = req.body;
+      const result = await db.updateInvoice(req.params.id, updates);
+      res.json({
+        status: 'success',
+        data: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        status: 'error',
+        message: error.message,
+      });
+    }
+  });
+
+  // إلغاء فاتورة
+  router.delete('/:id', async (req, res) => {
+    try {
+      await db.cancelInvoice(req.params.id);
+      res.json({
+        status: 'success',
+        message: 'تم إلغاء الفاتورة بنجاح',
+      });
+    } catch (error) {
+      res.status(400).json({
+        status: 'error',
+        message: error.message,
+      });
+    }
+  });
+
+  // الحصول على حالة الفاتورة
+  router.get('/:id/status', async (req, res) => {
+    try {
+      const status = await db.getInvoiceStatus(req.params.id);
+      res.json({
+        status: 'success',
+        data: status,
+      });
+    } catch (error) {
+      res.status(500).json({
+        status: 'error',
+        message: error.message,
+      });
+    }
+  });
+
+  // إعادة إرسال فاتورة
+  router.post('/:id/resend', async (req, res) => {
+    try {
+      const result = await db.resendInvoice(req.params.id);
+      res.json({
+        status: 'success',
+        data: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        status: 'error',
+        message: error.message,
+      });
+    }
+  });
+
+  return router;
+}

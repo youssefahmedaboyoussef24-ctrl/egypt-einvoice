@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  role      String
+  companyId Int?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  company   Company? @relation(fields: [companyId], references: [id])
+
+  invoices    Invoice[]
+  activities  Activity[]
+  documents   Document[]
+}
+
+model Company {
+  id        Int      @id @default(autoincrement())
+  name      String
+  taxId     String   @unique
+  address   String
+  phone     String
+  email     String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  invoices  Invoice[]
+  documents Document[]
+}
+
+model Invoice {
+  id          Int      @id @default(autoincrement())
+  internalId  String   @unique
+  issuerId    Int
+  receiverId  Int
+  type        String
+  status      String
+  totalAmount Float
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  issuer    User          @relation(fields: [issuerId], references: [id])
+  company   Company       @relation(fields: [issuerId], references: [id])
+  items     InvoiceItem[]
+}
+
+model InvoiceItem {
+  id          Int     @id @default(autoincrement())
+  invoiceId   Int
+  description String
+  quantity    Float
+  unitPrice   Float
+  totalPrice  Float
+  taxRate     Float
+  taxAmount   Float
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+}
+
+model Document {
+  id        Int      @id @default(autoincrement())
+  type      String
+  content   String
+  hash      String
+  status    String
+  createdBy Int
+  companyId Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [createdBy], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+}
+
+model Activity {
+  id        Int      @id @default(autoincrement())
+  type      String
+  userId    Int
+  details   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  permissions String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserGroup {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  members   String
+  roles     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

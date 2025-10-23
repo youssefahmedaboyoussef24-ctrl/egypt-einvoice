@@ -1,0 +1,8 @@
+model InvoiceBatch {
+  id         Int       @id @default(autoincrement())
+  batchName  String
+  status     String    @default("PENDING")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  documents  Document[]
+}

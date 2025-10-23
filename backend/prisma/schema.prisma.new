@@ -1,0 +1,77 @@
+// This is a temporary file for the new schema
+model InvoiceBatch {
+  id         Int       @id @default(autoincrement())
+  batchName  String
+  status     String    @default("PENDING")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  documents  Document[]
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int         @id @default(autoincrement())
+  email       String      @unique
+  username    String      @unique
+  password    String
+  role        String      @default("USER")
+  isActive    Boolean     @default(true)
+  companyId   Int?
+  company     Company?    @relation(fields: [companyId], references: [id])
+  roles       Role[]      @relation("UserToRole")
+  userGroups  UserGroup[] @relation("UserToGroup")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Role {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  description String
+  permissions String      // JSON array of Permission enum values
+  users       User[]      @relation("UserToRole")
+  groups      UserGroup[] @relation("RoleToGroup")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model UserGroup {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  roles       Role[]    @relation("RoleToGroup")
+  users       User[]    @relation("UserToGroup")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Company {
+  id           Int        @id @default(autoincrement())
+  name         String
+  taxNumber    String     @unique
+  address      String
+  phone        String?
+  isActive     Boolean    @default(true)
+  users        User[]
+  accounts     Account[]
+  customers    Customer[]
+  suppliers    Supplier[]
+  products     Product[]
+  documents    Document[]
+  invoices     Invoice[]
+  journals     Journal[]
+  settings     Settings?
+  transactions Transaction[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+// Rest of the models remain the same

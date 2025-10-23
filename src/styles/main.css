@@ -1,0 +1,42 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .bg-background { background-color: #F9FAFB; }
+  .bg-surface { background-color: #FFFFFF; }
+  .bg-primary { background-color: #007A5E; }
+  .bg-primary-dark { background-color: #005C45; }
+  .bg-secondary { background-color: #FFD700; }
+  .text-text-primary { color: #111827; }
+  .text-text-secondary { color: #6B7280; }
+  .border-border { border-color: #E5E7EB; }
+  .focus\:ring-primary:focus { box-shadow: 0 0 0 2px #007A5E; }
+  .dark .bg-dark-background { background-color: #121212; }
+  .dark .bg-dark-surface { background-color: #1E1E1E; }
+  .dark .text-dark-text-primary { color: #E0E0E0; }
+  .dark .text-dark-text-secondary { color: #A0A0A0; }
+  .dark .border-dark-border { border-color: #333333; }
+}
+
+@layer base {
+  html {
+    font-family: 'Cairo', sans-serif;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  /* استخدم الكلاسات مباشرة في JSX/HTML */
+}
+
+/* RTL Support */
+[dir='rtl'] {
+  /* استخدم الكلاسات مباشرة في JSX/HTML */
+}

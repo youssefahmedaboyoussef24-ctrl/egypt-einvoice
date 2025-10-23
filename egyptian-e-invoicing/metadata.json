@@ -1,0 +1,5 @@
+{
+  "name": "Egyptian E-Invoicing & Accounting System",
+  "description": "A comprehensive desktop accounting and e-invoicing system designed for the Egyptian market, compliant with ETA standards. This initial phase provides the company database launcher.",
+  "requestFramePermissions": []
+}

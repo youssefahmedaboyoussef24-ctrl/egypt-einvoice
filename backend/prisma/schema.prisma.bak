@@ -1,0 +1,237 @@
+model InvoiceBatch {
+  id         Int       @id @default(autoincrement())
+  batchName  String
+  status     String    @default("PENDING")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  documents  Document[]
+}
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int         @id @default(autoincrement())
+  email       String      @unique
+  username    String      @unique
+  password    String
+  role        String      @default("USER")
+  isActive    Boolean     @default(true)
+  companyId   Int?
+  company     Company?    @relation(fields: [companyId], references: [id])
+  roles       Role[]      @relation("UserToRole")
+  userGroups  UserGroup[] @relation("UserToGroup")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Role {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  description String
+  permissions String      // JSON array of Permission enum values
+  users       User[]      @relation("UserToRole")
+  groups      UserGroup[] @relation("RoleToGroup")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model UserGroup {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  roles       Role[]    @relation("RoleToGroup")
+  users       User[]    @relation("UserToGroup")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model userRole {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  role      role     @relation(fields: [roleId], references: [id])
+  roleId    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, roleId])
+}
+
+model Company {
+  id           Int        @id @default(autoincrement())
+  name         String
+  taxNumber    String     @unique
+  address      String
+  phone        String?
+  isActive     Boolean    @default(true)
+  users        User[]
+  accounts     Account[]
+  customers    Customer[]
+  suppliers    Supplier[]
+  products     Product[]
+  documents    Document[]
+  invoices     Invoice[]
+  journals     Journal[]
+  settings     Settings?
+  transactions Transaction[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Document {
+  id              Int       @id @default(autoincrement())
+  uuid            String    @unique @default(uuid())
+  filename        String
+  path            String
+  type            String
+  size            Int
+  status          String     @default("PENDING")
+  submissionUUID  String?   @unique
+  dateTimeReceived DateTime?
+  lastResponseSync DateTime?
+  lastStatusUpdate DateTime?
+  submissionId    String?
+  internalId      String?   @unique
+  submittedAt     DateTime?
+  issuerId        String?
+  totalAmount     Float?
+  totalDiscount   Float?
+  totalSales      Float?
+  syncedAt        DateTime?
+  content         String?
+  items           String?   // JSON stored as string
+  companyId       Int
+  company         Company   @relation(fields: [companyId], references: [id])
+  invoiceId       Int?
+  invoice         Invoice?  @relation(fields: [invoiceId], references: [id])
+  invoiceBatchId  Int?
+  invoiceBatch    InvoiceBatch? @relation(fields: [invoiceBatchId], references: [id])
+  responses       DocumentResponse[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Account {
+  id          Int           @id @default(autoincrement())
+  name        String
+  type        String
+  balance     Float         @default(0)
+  companyId   Int
+  company     Company       @relation(fields: [companyId], references: [id])
+  transactions Transaction[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  code        String   @unique
+  unitPrice   Float
+  companyId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Customer {
+  id          Int      @id @default(autoincrement())
+  name        String
+  taxNumber   String   @unique
+  address     String
+  phone       String?
+  companyId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Supplier {
+  id          Int      @id @default(autoincrement())
+  name        String
+  taxNumber   String   @unique
+  address     String
+  phone       String?
+  companyId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Transaction {
+  id          Int      @id @default(autoincrement())
+  amount      Float
+  type        String
+  date        DateTime @default(now())
+  accountId   Int
+  account     Account  @relation(fields: [accountId], references: [id])
+  companyId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Journal {
+  id          Int      @id @default(autoincrement())
+  description String
+  date        DateTime @default(now())
+  companyId   Int
+  company     Company  @relation(fields: [companyId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Settings {
+  id           Int       @id @default(autoincrement())
+  companyId    Int       @unique
+  company      Company   @relation(fields: [companyId], references: [id])
+  language     String    @default("ar")
+  theme        String    @default("light")
+  currency     String    @default("EGP")
+  clientId     String?
+  clientSecret String?
+  apiVersion   String?   @default("v1.0")
+  token        String?
+  tokenExpiry  DateTime?
+  lastSync     DateTime?
+  syncedAt     DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Invoice {
+  id            Int            @id @default(autoincrement())
+  invoiceNumber String         @unique
+  issueDate     DateTime       @default(now())
+  dueDate       DateTime?
+  totalAmount   Float
+  vatAmount     Float
+  status        String         @default("DRAFT")
+  etaId         String?
+  etaStatus     String?
+  companyId     Int
+  company       Company        @relation(fields: [companyId], references: [id])
+  documents     Document[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model DocumentResponse {
+  id          Int       @id @default(autoincrement())
+  documentId  Int
+  document    Document  @relation(fields: [documentId], references: [id])
+  responseId  String
+  status      String
+  message     String?
+  error       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// Enums are handled in TypeScript since SQLite doesn't support them

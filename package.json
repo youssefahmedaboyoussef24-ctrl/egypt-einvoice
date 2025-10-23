@@ -1,0 +1,201 @@
+{
+  "name": "egyptian-e-invoicing-accounting-system",
+  "private": true,
+  "type": "commonjs",
+  "version": "1.0.0",
+  "description": "نظام الفواتير الإلكترونية المصري - Egyptian E-Invoice System",
+  "author": {
+    "name": "Ahmed Mokhtar",
+    "email": "ahmedmokhtar@example.com",
+    "url": "https://www.ahmedmokhtar.com"
+  },
+  "copyright": "Copyright © 2025 Ahmed Mokhtar",
+  "main": "dist_electron/electron.js",
+  "scripts": {
+    "generate-icons": "ts-node scripts/generate-icons.ts",
+    "dev": "vite",
+    "build:frontend": "vite build",
+    "build:types": "tsc --noEmit",
+    "build:electron": "tsc -p electron",
+    "build:backend": "cd backend && npm run build",
+    "build": "run-s clean setup build:backend build:types build:frontend build:electron",
+    "clean": "rimraf dist dist_electron",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview",
+    "setup": "run-p setup:*",
+    "setup:deps": "npm install",
+    "setup:backend": "cd backend && npm install",
+    "setup:prisma": "cd backend && npx prisma generate",
+    "electron:dev": "cross-env BROWSER=none run-p dev electron:start",
+    "electron:start": "wait-on tcp:5173 && cross-env NODE_ENV=development electron . --inspect",
+    "electron:build": "run-s build && electron-builder",
+    "electron:build:win": "cross-env NODE_ENV=production npm run electron:build -- --win",
+    "electron:build:mac": "cross-env NODE_ENV=production npm run electron:build -- --mac",
+    "electron:build:linux": "cross-env NODE_ENV=production npm run electron:build -- --linux",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "build": {
+    "appId": "com.ahmedmokhtar.einvoicing",
+    "productName": "نظام الفواتير الإلكترونية",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "compression": "maximum",
+    "asar": true,
+    "npmRebuild": true,
+    "extraResources": [
+      {
+        "from": "build",
+        "to": "build",
+        "filter": [
+          "icons/**/*",
+          "locales/**/*",
+          "config/**/*"
+        ]
+      }
+    ],
+    "files": [
+      "dist/**/*",
+      "dist_electron/**/*",
+      "node_modules/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/sqlite3/**/*"
+    ],
+    "win": {
+      "target": "dir",
+      "icon": "build/icons/win/icon-256.png",
+      "artifactName": "${productName}-${version}.exe",
+      "verifyUpdateCodeSignature": false,
+      "signingHashAlgorithms": [],
+      "signAndEditExecutable": false,
+      "signDlls": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "نظام الفواتير الإلكترونية",
+      "installerIcon": "build/icons/win/icon-256.png",
+      "uninstallerIcon": "build/icons/win/icon-256.png",
+      "installerHeader": "build/icons/win/icon-256.png",
+      "installerHeaderIcon": "build/icons/win/icon-256.png",
+      "license": "LICENSE.txt",
+      "installerSidebar": "build/installer/sidebar.bmp",
+      "uninstallerSidebar": "build/installer/sidebar.bmp"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.business",
+      "icon": "build/icons/mac/icon-512.png",
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "icon": "build/icons/linux",
+      "category": "Office",
+      "desktop": {
+        "entry": {
+          "Name": "نظام الفواتير الإلكترونية",
+          "Type": "Application",
+          "Categories": "Office;Finance;",
+          "StartupWMClass": "egyptian-e-invoicing"
+        }
+      }
+    },
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "@emotion/react": "^11.11.3",
+    "@emotion/styled": "^11.11.0",
+    "@headlessui/react": "^2.2.9",
+    "@mui/icons-material": "^5.15.4",
+    "@mui/material": "^5.15.4",
+    "@nestjs/common": "^11.1.6",
+    "@nestjs/core": "^11.1.6",
+    "@types/axios": "^0.14.4",
+    "@types/compression": "^1.8.1",
+    "@types/cron": "^2.4.3",
+    "@types/swagger-jsdoc": "^6.0.4",
+    "ajv": "^8.17.1",
+    "ajv-errors": "^3.0.0",
+    "ajv-formats": "^3.0.1",
+    "axios": "^1.12.2",
+    "bcryptjs": "^3.0.2",
+    "class-validator": "^0.14.2",
+    "compression": "^1.8.1",
+    "cron": "^4.3.3",
+    "electron-is-dev": "^2.0.0",
+    "electron-updater": "^6.6.2",
+    "fast-csv": "^5.0.5",
+    "jotai": "^2.15.0",
+    "jszip": "^3.10.1",
+    "node-cron": "^4.2.1",
+    "otplib": "^12.0.1",
+    "prisma": "^6.17.1",
+    "qrcode": "^1.5.4",
+    "rate-limiter-flexible": "^8.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^7.9.4",
+    "sqlite3": "^5.0.2",
+    "ws": "^8.18.3",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.17.1",
+    "@types/bcryptjs": "^3.0.0",
+    "@types/electron": "^1.6.12",
+    "@types/express": "^5.0.3",
+    "@types/jest": "^30.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/minimatch": "^6.0.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.19.21",
+    "@types/react": "^18.3.26",
+    "@types/react-dom": "^18.3.7",
+    "@types/sqlite3": "^5.1.0",
+    "@types/ws": "^8.18.1",
+    "@typescript-eslint/eslint-plugin": "^6.18.1",
+    "@typescript-eslint/parser": "^6.18.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.21",
+    "bcrypt": "^6.0.0",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^21.4.4",
+    "electron-builder": "^22.14.13",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.4.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "npm-run-all": "^4.1.5",
+    "postcss": "^8.5.6",
+    "postcss-import": "^16.1.1",
+    "postcss-nesting": "^13.0.2",
+    "sharp": "^0.34.4",
+    "tailwindcss": "^3.3.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.20",
+    "vite-tsconfig-paths": "^5.1.4",
+    "wait-on": "^7.2.0",
+    "winston": "^3.18.3"
+  }
+}
