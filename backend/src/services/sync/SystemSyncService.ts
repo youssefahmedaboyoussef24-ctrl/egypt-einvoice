@@ -44,7 +44,7 @@ export class SystemSyncService extends EventEmitter {
     this.wsServer.on('connection', (ws: WebSocket) => {
       ws.on('message', async (message: string) => {
         try {
-          const data = JSON.parse(message);
+          const data = JSON.parse(message.toString());
           switch (data.type) {
             case 'sync_request':
               await this.handleSyncRequest(data.targetId, ws);

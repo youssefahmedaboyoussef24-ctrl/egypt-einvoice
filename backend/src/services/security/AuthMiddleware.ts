@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import type { JwtPayload } from '../../types/jwt';
-import { JwtPayload } from '../../types/jwt';
 import { APIConfig } from '../../types/integration';
 
 export const authenticateRequest = (authConfig: APIConfig['auth']) => {
@@ -27,11 +26,12 @@ export const authenticateRequest = (authConfig: APIConfig['auth']) => {
             message: 'نوع المصادقة غير مدعوم',
           });
       }
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'خطأ في المصادقة';
       return res.status(401).json({
         status: 'error',
         message: 'خطأ في المصادقة',
-        error: error.message,
+        error: errorMsg
       });
     }
   };

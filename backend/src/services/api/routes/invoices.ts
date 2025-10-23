@@ -1,5 +1,6 @@
 import express from 'express';
 import { DatabaseService } from '../../database/DatabaseService';
+import logger from '../../../config/logger';
 
 export default function invoicesRouter(db: DatabaseService) {
   const router = express.Router();
@@ -13,10 +14,12 @@ export default function invoicesRouter(db: DatabaseService) {
         status: 'success',
         data: invoices,
       });
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ غير متوقع';
+      logger.error('Error fetching invoices', { error: errorMsg });
       res.status(500).json({
         status: 'error',
-        message: error.message,
+        message: errorMsg,
       });
     }
   });
@@ -30,10 +33,12 @@ export default function invoicesRouter(db: DatabaseService) {
         status: 'success',
         data: result,
       });
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ في إنشاء الفاتورة';
+      logger.error('Error creating invoice', { error: errorMsg, invoice: req.body });
       res.status(400).json({
         status: 'error',
-        message: error.message,
+        message: errorMsg,
       });
     }
   });

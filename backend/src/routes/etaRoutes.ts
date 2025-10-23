@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { EtaInvoiceResponse } from '../types/eta';
 import ETAService from '../services/etaService';
+import logger from '../config/logger';
 const router = Router();
 // Validate company, fetch token, company data, and invoices in one step
 router.post('/validateCompany', async (req, res) => {
@@ -27,8 +28,11 @@ router.post('/validateCompany', async (req, res) => {
         headers: { Authorization: `Bearer ${token}` }
       });
       companyProfile = profileResponse.data;
-    } catch (profileErr) {
+    } catch (error: unknown) {
       // ignore, not all accounts have access
+      logger.debug('Failed to fetch company profile', { 
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
 
     // 3. Fetch invoices
