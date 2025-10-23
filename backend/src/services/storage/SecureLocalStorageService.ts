@@ -174,8 +174,7 @@ export class SecureLocalStorageService {
       );
 
       // التحقق من سلامة البيانات
-  // const checksum = await this.cryptoService.generateHash(decrypted);
-      const computedChecksum = await this.cryptoService.generateHash(serializedData);
+      const computedChecksum = await this.cryptoService.generateHash(decrypted);
       if (computedChecksum !== metadata.checksum) {
         throw new Error('البيانات قد تكون معدلة');
       }
