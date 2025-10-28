@@ -43,9 +43,11 @@ export const createInvoice = async (req: Request, res: Response) => {
     // Create invoice
     const invoice = await prisma.invoice.create({
       data: {
+        internalId: `INV-${invoiceNumber}`, // Generate internal ID based on invoice number
         invoiceNumber,
         issueDate: data.issueDate,
         totalAmount: totals.total,
+        totalTax: totals.totalTax || 0,
         vatAmount: totals.totalVAT,
         status: 'DRAFT',
         companyId

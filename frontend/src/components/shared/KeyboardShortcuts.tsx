@@ -101,7 +101,7 @@ export const KeyboardShortcuts: React.FC<KeyboardShortcutsProps> = ({
       if (matchingShortcut) {
         event.preventDefault();
         matchingShortcut.action();
-        enqueueSnackbar(\`تم تنفيذ: \${matchingShortcut.description}\`, {
+        enqueueSnackbar(`تم تنفيذ: ${matchingShortcut.description}`, {
           variant: 'info',
           autoHideDuration: 2000,
         });

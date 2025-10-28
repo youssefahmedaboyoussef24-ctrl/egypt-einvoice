@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '../Button';
-import { Input } from '../Input';
+import Input from '../Input';
 import { TwoFactorAuthService } from '../../backend/src/services/auth/TwoFactorAuthService';
 import { SessionManagementService, Session } from '../../backend/src/services/auth/SessionManagementService';
 
@@ -39,10 +39,8 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({
   const loadData = async () => {
     try {
       setLoading(true);
-      const [status, sessions] = await Promise.all([
-        twoFactorService.getTwoFactorStatus(userId),
-        sessionService.getActiveSessions(userId)
-      ]);
+      const status = await twoFactorService.getTwoFactorStatus(userId);
+      const sessions = await sessionService.getSessions({ userId, status: ['active'] });
       setTwoFactorStatus(status);
       setActiveSessions(sessions);
     } catch (err) {
@@ -100,7 +98,7 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({
   // إنهاء جلسة
   const handleTerminateSession = async (sessionId: string) => {
     try {
-      await sessionService.terminateSession(sessionId);
+      await sessionService.terminateSession();
       await loadData();
     } catch (err) {
       setError('فشل في إنهاء الجلسة');
@@ -251,7 +249,12 @@ export const SecuritySettings: React.FC<SecuritySettingsProps> = ({
           </h2>
           <Button
             variant="danger"
-            onClick={() => sessionService.terminateAllSessions(userId)}
+            onClick={async () => {
+              for (const session of activeSessions) {
+                await sessionService.terminateSession();
+              }
+              setActiveSessions([]);
+            }}
           >
             إنهاء جميع الجلسات
           </Button>

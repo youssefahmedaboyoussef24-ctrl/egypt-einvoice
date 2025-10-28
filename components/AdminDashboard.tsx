@@ -1,5 +1,5 @@
 import React from 'react';
-import { AdvancedPermissionsService } from '../backend/src/services/permissions/AdvancedPermissionsService';
+import { AdvancedPermissionsService } from '../backend/src/services/permissions/AdvancedPermissionsServiceV2';
 import { ActivityTrackingService } from '../backend/src/services/activity/ActivityTrackingService';
 import { SecureLocalStorageService } from '../backend/src/services/storage/SecureLocalStorageService';
 import { TwoFactorAuthService } from '../backend/src/services/auth/TwoFactorAuthService';

@@ -1,0 +1,167 @@
+import { jest } from '@jest/globals';
+import { PrismaClient, Settings } from '@prisma/client';
+import type { ETAInvoiceRequest, ETAResponse } from '../../src/types/eta';
+import axios from 'axios';
+import { DeepMockProxy, mockDeep } from 'jest-mock-extended';
+import { TestableETAService } from '../mocks/mockEtaService';
+import DatabaseManager from '../../src/config/dbManager';
+
+jest.mock('axios');
+jest.mock('../../src/config/logger');
+jest.mock('../../src/config/dbManager');
+
+describe('ETAService', () => {
+    let etaService: TestableETAService;
+    let mockPrismaClient: DeepMockProxy<PrismaClient>;
+    let mockDbManager: jest.Mocked<typeof DatabaseManager>;
+
+    const mockSettings: Settings = {
+        id: 1,
+        companyId: 1,
+        language: 'en',
+        theme: 'light',
+        currency: 'EGP',
+        clientId: 'test-client',
+        clientSecret: 'test-secret',
+        apiVersion: 'v1.0',
+        token: 'test-token',
+        tokenExpiry: new Date(Date.now() + 3600000),
+        lastSync: new Date(),
+        syncedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date()
+    };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockPrismaClient = mockDeep<PrismaClient>();
+        mockDbManager = DatabaseManager as jest.Mocked<typeof DatabaseManager>;
+        mockDbManager.getClient = jest.fn().mockReturnValue(mockPrismaClient);
+        mockDbManager.getInstance = jest.fn().mockReturnValue({
+            getPrismaClient: () => mockPrismaClient
+        });
+        etaService = TestableETAService.getInstance();
+        mockPrismaClient.settings.findFirst.mockResolvedValue(mockSettings);
+    });
+
+    describe('fetchInvoicesFromETA', () => {
+        it('should successfully fetch invoices', async () => {
+            const mockResponse = {
+                data: {
+                    documents: [
+                        { id: '123', status: 'valid', issuerId: 'issuer1' },
+                        { id: '456', status: 'pending', issuerId: 'issuer2' }
+                    ],
+                    totalCount: 2
+                }
+            };
+
+            (axios.get as jest.Mock).mockResolvedValue(mockResponse);
+
+            const result = await etaService.fetchInvoicesFromETA({});
+            expect(result.documents).toHaveLength(2);
+        });
+
+        it('should handle API errors', async () => {
+            (axios.get as jest.Mock).mockRejectedValue(new Error('API Error'));
+
+            await expect(etaService.fetchInvoicesFromETA({}))
+                .rejects
+                .toThrow('Failed to fetch invoices');
+        });
+    });
+
+    describe('downloadInvoicePDF', () => {
+        it('should successfully download PDF', async () => {
+            const mockPdfBuffer = Buffer.from('mock pdf content');
+            (axios.get as jest.Mock).mockResolvedValue({ data: mockPdfBuffer });
+
+            const result = await etaService.downloadInvoicePDF('123');
+            expect(result).toEqual(mockPdfBuffer);
+        });
+    });
+
+    describe('validateCompany', () => {
+        it('should validate company credentials', async () => {
+            const mockAuthResponse = {
+                data: { access_token: 'test-token', token_type: 'bearer', expires_in: 3600 }
+            };
+            const mockCompanyInfo = {
+                data: { companyName: 'Test Company', taxNumber: '123456789' }
+            };
+
+            (axios.post as jest.Mock).mockResolvedValueOnce(mockAuthResponse);
+            (axios.get as jest.Mock).mockResolvedValueOnce(mockCompanyInfo);
+
+            const result = await etaService.validateCompany('test-client', 'test-secret');
+            expect(result).toBeTruthy();
+        });
+    });
+
+    describe('submitDocument', () => {
+        it('should successfully submit document', async () => {
+            const testDoc: ETAInvoiceRequest = {
+                issuerId: 'issuer123',
+                receiverId: 'receiver456',
+                documentId: 'doc789'
+            };
+
+            const mockResponse = {
+                data: {
+                    status: 'success',
+                    validationResults: []
+                }
+            };
+
+            (axios.post as jest.Mock).mockResolvedValue(mockResponse);
+            const result = await etaService.submitDocument(testDoc);
+            expect(result.status).toBe('success');
+        });
+
+        it('should handle submission errors', async () => {
+            const testDoc: ETAInvoiceRequest = {
+                issuerId: 'issuer123',
+                receiverId: 'receiver456',
+                documentId: 'doc789'
+            };
+
+            (axios.post as jest.Mock).mockRejectedValue(new Error('Submission failed'));
+
+            await expect(etaService.submitDocument(testDoc))
+                .rejects
+                .toThrow('Failed to submit document to ETA');
+        });
+    });
+
+    describe('Token Management', () => {
+        it('should return valid token', async () => {
+            mockPrismaClient.settings.findFirst.mockResolvedValue({
+                ...mockSettings,
+                token: 'valid-token',
+                tokenExpiry: new Date(Date.now() + 3600000)
+            });
+
+            const result = await etaService.testGetValidToken();
+            expect(result).toBe('valid-token');
+        });
+
+        it('should refresh expired token', async () => {
+            mockPrismaClient.settings.findFirst.mockResolvedValue({
+                ...mockSettings,
+                token: 'expired-token',
+                tokenExpiry: new Date(Date.now() - 3600000)
+            });
+
+            const mockAuthResponse = {
+                data: {
+                    access_token: 'new-token',
+                    expires_in: 3600
+                }
+            };
+            (axios.post as jest.Mock).mockResolvedValue(mockAuthResponse);
+
+            const result = await etaService.testGetValidToken();
+            expect(result).toBe('new-token');
+        });
+    });
+});

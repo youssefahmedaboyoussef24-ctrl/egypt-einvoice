@@ -1,7 +1,7 @@
 import { CronJob } from 'cron';
 import { APIService } from './apiService';
 import DatabaseManager from '../config/dbManager';
-import logger from '../../config/logger';
+import logger from '../config/logger';
 import { Subject } from 'rxjs';
 
 export interface SyncProgress {
@@ -153,27 +153,31 @@ export class SyncService {
     
     for (const doc of response.documents) {
       // تحديث أو إضافة المستند في قاعدة البيانات
+      // Validate and prepare the data
+      const createData = {
+        uuid: doc.uuid,
+        filename: doc.filename || 'document.json',
+        path: `/documents/${doc.uuid}`,
+        type: 'json',
+        size: doc.content ? Buffer.from(doc.content).length : 0,
+        status: doc.status,
+        submissionUUID: doc.submissionUUID || null,
+        issuerId: doc.issuerId || null,
+        content: doc.content || null,
+        companyId: doc.companyId,
+        items: doc.items ? JSON.stringify(doc.items) : null,
+        dateTimeIssued: doc.dateTimeIssued ? new Date(doc.dateTimeIssued) : null,
+        dateTimeReceived: doc.dateTimeReceived ? new Date(doc.dateTimeReceived) : null
+      };
+
       await prisma.document.upsert({
         where: { uuid: doc.uuid },
-        create: {
-          uuid: doc.uuid,
-          status: doc.status,
-          submissionUUID: doc.submissionUUID,
-          issuerId: doc.issuerId,
-          // documentType: doc.documentType,
-          documentTypeVersion: doc.documentTypeVersion,
-          dateTimeIssued: doc.dateTimeIssued,
-          dateTimeReceived: doc.dateTimeReceived,
-          totalSales: doc.totalSales,
-          totalDiscount: doc.totalDiscount,
-          netAmount: doc.netAmount,
-          totalAmount: doc.totalAmount,
-          // Remove invalid field 'receiverId' and 'data'. Add only valid fields from schema.
-        },
+        create: createData,
         update: {
           status: doc.status,
-          dateTimeReceived: doc.dateTimeReceived,
-          // Remove invalid field 'data'. Add only valid fields from schema.
+          content: doc.content || null,
+          items: doc.items ? JSON.stringify(doc.items) : null,
+          dateTimeReceived: doc.dateTimeReceived ? new Date(doc.dateTimeReceived) : null
         }
       });
 

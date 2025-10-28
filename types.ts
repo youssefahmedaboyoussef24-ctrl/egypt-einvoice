@@ -100,6 +100,55 @@ export interface LicenseValidationResult {
   };
 }
 
+export interface InvoiceLine {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+  taxRate: number;
+  taxAmount: number;
+}
+
+export interface BaseInvoice {
+  id: string;
+  totalAmount: number;
+  totalTax: number;
+  date: string;
+  dueDate?: string;
+  status: InvoiceStatus;
+  items: InvoiceLine[];
+  payment: {
+    method: string;
+    terms?: string;
+  };
+}
+
+export interface Invoice extends BaseInvoice {
+  issuer: {
+    name: string;
+    address: string;
+    taxId: string;
+  };
+  receiver: {
+    name: string;
+    address: string;
+    taxId?: string;
+  };
+}
+
+export interface PurchaseInvoice extends BaseInvoice {
+  supplier: {
+    name: string;
+    address: string;
+    taxId: string;
+  };
+  company: {
+    name: string;
+    address: string;
+    taxId?: string;
+  };
+}
+
 export interface InvoiceLineItem {
   id: string;
   description: string;
@@ -108,23 +157,10 @@ export interface InvoiceLineItem {
   taxRate: number; // 0 for exempt, 0.14 for 14%, etc.
 }
 
-export interface Invoice {
-  id: string;
-  customerName: string;
-  issueDate: string;
-  dueDate: string;
-  totalAmount: number;
-  status: InvoiceStatus;
-  lineItems: InvoiceLineItem[];
-  notes: string;
-}
-
-export interface PurchaseInvoice {
-  id: string;
-  supplierName: string;
-  issueDate: string;
-  totalAmount: number;
-  status: InvoiceStatus;
+export interface ExtendedInvoiceLineItem extends InvoiceLineItem {
+  totalTax: number;
+  subTotal: number;
+  notes?: string;
 }
 
 import { DocumentType } from './src/constants/documentConstants';

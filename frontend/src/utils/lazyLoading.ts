@@ -6,15 +6,17 @@ import { CircularProgress } from '@mui/material';
  */
 export function lazyLoad(
   importPromise: () => Promise<{ default: React.ComponentType<any> }>,
-  fallback: React.ReactNode = <CircularProgress />
+  fallback: React.ReactNode = React.createElement(CircularProgress)
 ) {
   const LazyComponent = lazy(importPromise);
 
-  return (props: any) => (
-    <Suspense fallback={fallback}>
-      <LazyComponent {...props} />
-    </Suspense>
-  );
+  return (props: any) => {
+    return React.createElement(
+      Suspense,
+      { fallback },
+      React.createElement(LazyComponent, props)
+    );
+  };
 }
 
 // تعريف مكونات الصفحات بشكل متأخر

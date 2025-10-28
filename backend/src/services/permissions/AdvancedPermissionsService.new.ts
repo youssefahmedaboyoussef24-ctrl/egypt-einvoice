@@ -57,11 +57,9 @@ export class AdvancedPermissionsService {
   private async loadRoles(): Promise<void> {
     const roles = await this.prismaClient.role.findMany({
       include: { 
-        users: {
-          include: { userRoles: true, userGroups: true }
-        },
-        userGroups: {
-          include: { roles: true, users: true }
+        users: true,
+        groups: { 
+          include: { users: true }
         }
       }
     });
@@ -85,12 +83,8 @@ export class AdvancedPermissionsService {
   private async loadUserGroups(): Promise<void> {
     const groups = await this.prismaClient.userGroup.findMany({
       include: {
-        roles: {
-          include: { users: true, userGroups: true }
-        },
-        users: {
-          include: { userRoles: true, userGroups: true }
-        }
+        roles: true,
+        users: true
       }
     });
     
@@ -117,14 +111,8 @@ export class AdvancedPermissionsService {
   private async loadPermissionsForUser(userId: number): Promise<Map<Permission, PermissionConstraint>> {
     const user = await this.prismaClient.user.findUnique({
       where: { id: userId },
-      select: {
-        id: true,
-        role: true,
-        userRoles: {
-          include: {
-            role: true
-          }
-        },
+      include: {
+        userRoles: true,
         userGroups: {
           include: {
             roles: true
@@ -150,16 +138,16 @@ export class AdvancedPermissionsService {
     }
 
     // Add permissions from user roles
-    for (const roleUser of user.userRoles) {
+    for (const role of user.userRoles) {
       try {
-        const parsedPermissions = JSON.parse(roleUser.role.permissions) as Permission[];
+        const parsedPermissions = JSON.parse(role.permissions) as Permission[];
         parsedPermissions.forEach(permission => {
           if (!permissionMap.has(permission)) {
             permissionMap.set(permission, { type: 'direct' });
           }
         });
       } catch (error) {
-        logger.error('Failed to parse role permissions', { roleId: roleUser.roleId, error });
+        logger.error('Failed to parse role permissions', { roleId: role.id, error });
       }
     }
 

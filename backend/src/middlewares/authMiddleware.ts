@@ -1,90 +1,41 @@
+
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import env from '../config/env';
-import DatabaseManager from '../config/dbManager';
+import { PrismaClient } from '@prisma/client';
 
-// Extend Express Request type to include user
-declare global {
-  namespace Express {
-    interface Request {
-      user?: {
-        id: number;
-        email: string;
-        role: string;
-        companyId?: number;
-      };
-    }
-  }
+const prisma = new PrismaClient();
+
+interface DecodedToken {
+  userId: number;
+  role: string;
 }
 
-/**
- * Authentication middleware to verify JWT tokens
- * وسيط المصادقة للتحقق من رموز JWT
- */
-export const authenticate = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-) => {
+export const authenticate = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    // Get token from header
     const token = req.headers.authorization?.split(' ')[1];
 
     if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'No token provided'
-      });
+      return res.status(401).json({ message: 'No token provided' });
     }
 
-    // Verify token
-    const decoded = jwt.verify(token, env.JWT_SECRET) as any;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as DecodedToken;
     
-    // Get Prisma client
-    const prisma = DatabaseManager.getInstance().getPrismaClient();
-    
-    // Check if user exists and is active
     const user = await prisma.user.findUnique({
-      where: { id: decoded.id }
+      where: { id: decoded.userId },
     });
 
-    if (!user || !user.isActive) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid or inactive user'
-      });
+    if (!user) {
+      return res.status(401).json({ message: 'User not found' });
     }
 
-    // Attach user to request
+    // Add user info to request object
     req.user = {
       id: user.id,
-      email: user.email,
-      role: user.role,
-      companyId: user.companyId === null ? undefined : user.companyId
+      role: decoded.role,
     };
 
-  return next();
+    next();
   } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Invalid token'
-    });
+    return res.status(401).json({ message: 'Invalid token' });
   }
-  return null;
-};
-
-/**
- * Role-based authorization middleware
- * وسيط التفويض المستند إلى الأدوار
- */
-export const authorize = (roles: string[]) => {
-  return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user || !roles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: 'Unauthorized access'
-      });
-    }
-    return next();
-  };
 };

@@ -10,7 +10,10 @@ import {
   MenuItem,
   Button,
   CircularProgress,
+  Alert,
 } from '@mui/material';
+import { fetchSalesReport } from '../../services/api';
+import { PeriodComparison, ReportPeriod } from '../../types/reports';
 import { DatePicker } from '@mui/x-date-pickers';
 import {
   BarChart,
@@ -53,9 +56,9 @@ interface SalesReportProps {
   isLoading?: boolean;
 }
 
-export const SalesReport: React.FC<SalesReportProps> = ({ onExport, isLoading }) => {
+export const SalesReport: React.FC<SalesReportProps> = ({ onExport, isLoading: externalLoading }) => {
   const { t } = useTranslation();
-  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
+  const [period, setPeriod] = useState<ReportPeriod>('monthly');
   const [dateRange, setDateRange] = useState<{
     start: Date;
     end: Date;
@@ -65,30 +68,26 @@ export const SalesReport: React.FC<SalesReportProps> = ({ onExport, isLoading })
   });
 
   const [salesData, setSalesData] = useState<PeriodComparison | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // بيانات تجريبية - سيتم استبدالها ببيانات حقيقية من API
-  const mockData: PeriodComparison = {
-    currentPeriod: [
-      { date: '2025-10-01', totalSales: 150000, totalTax: 15000, invoiceCount: 45, averageValue: 3333.33 },
-      { date: '2025-10-02', totalSales: 180000, totalTax: 18000, invoiceCount: 52, averageValue: 3461.54 },
-      // ... المزيد من البيانات
-    ],
-    previousPeriod: [
-      { date: '2025-09-01', totalSales: 120000, totalTax: 12000, invoiceCount: 40, averageValue: 3000 },
-      { date: '2025-09-02', totalSales: 140000, totalTax: 14000, invoiceCount: 48, averageValue: 2916.67 },
-      // ... المزيد من البيانات
-    ],
-    percentageChange: {
-      totalSales: 25,
-      invoiceCount: 15,
-      averageValue: 8.7,
-    },
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await fetchSalesReport(period, dateRange.start, dateRange.end);
+      setSalesData(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'خطأ في تحميل البيانات');
+      console.error('Error fetching sales data:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-    // محاكاة تحميل البيانات
-    setSalesData(mockData);
-  }, [period, dateRange]);
+    fetchData();
+  }, [period, dateRange.start, dateRange.end]);
 
   const handleExport = async (format: 'xlsx' | 'pdf') => {
     await onExport(format);

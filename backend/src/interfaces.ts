@@ -1,4 +1,15 @@
-import { User } from '@prisma/client';
+
+// Define a local User type or import from generated Prisma types if available
+export interface User {
+  id: number;
+  email: string;
+  username: string;
+  password: string;
+  isActive: boolean;
+  companyId: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 export interface DatabaseService {
   connect(): Promise<void>;

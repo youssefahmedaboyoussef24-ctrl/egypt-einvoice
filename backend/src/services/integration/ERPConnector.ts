@@ -8,6 +8,7 @@ export class ERPConnector {
 
   constructor(dbService: DatabaseService) {
     this.dbService = dbService;
+    this.erpConfig = {} as ERPConfig;
   }
 
   async configure(config: ERPConfig) {

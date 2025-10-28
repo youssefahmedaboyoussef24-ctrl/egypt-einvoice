@@ -5,23 +5,25 @@ import { mockEtaResponses } from '../mocks/etaApiMocks';
 import nock from 'nock';
 import { expect } from 'chai';
 
+import { describe, before, after, beforeEach, it } from 'mocha';
+
 describe('API Integration Tests', () => {
   let apiService: APIService;
   const baseUrl = 'https://api.invoicing.eta.gov.eg';
 
   before(async () => {
-    // إعداد قاعدة البيانات للاختبار
+    // Setup test database
     await setupTestDatabase();
     apiService = APIService.getInstance();
   });
 
   after(async () => {
-    // تنظيف قاعدة البيانات بعد الاختبار
+    // Clean up test database
     await cleanupTestDatabase();
   });
 
   beforeEach(() => {
-    // إعادة تعيين المحاكاة قبل كل اختبار
+    // Reset mocks before each test
     nock.cleanAll();
   });
 

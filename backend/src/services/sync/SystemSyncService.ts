@@ -28,12 +28,14 @@ export class SystemSyncService extends EventEmitter {
   constructor(
     dbService: DatabaseService,
     _logger: any,
-    apiServer: APIServer
+    apiServer: APIServer,
+    private wsServerPort: number = 8080
   ) {
     super();
     this.dbService = dbService;
     this.targets = new Map();
     this.syncIntervals = new Map();
+    this.wsServer = new WebSocket.Server({ port: wsServerPort });
     (this as any).apiServer = apiServer;  // Type assertion to fix property does not exist
     this.setupWebSocket();
   }
@@ -135,11 +137,14 @@ export class SystemSyncService extends EventEmitter {
       this.emit('sync_completed', target);
 
   logger.info('تمت المزامنة بنجاح', { targetId });
-    } catch (error) {
+    } catch (error: unknown) {
       target.status = 'error';
-      target.error = error.message;
+      target.error = error instanceof Error ? error.message : String(error);
       this.emit('sync_error', { target, error });
-  logger.error('فشل في المزامنة', { targetId, error });
+      logger.error('فشل في المزامنة', { 
+        targetId: target.id, 
+        error: error instanceof Error ? error.message : String(error) 
+      });
     }
   }
 
@@ -169,17 +174,67 @@ export class SystemSyncService extends EventEmitter {
     });
   }
 
-  private async syncWithLocalSystem(): Promise<void> {
-    // تنفيذ المزامنة مع نظام محلي
-    // يمكن استخدام قاعدة بيانات مشتركة أو ملفات
+  private async syncWithLocalSystem(target: SyncTarget, changes: any[]): Promise<void> {
+    try {
+      // تطبيق التغييرات المحلية
+      await this.dbService.applyLocalChanges(changes);
+      
+      // تحديث حالة المزامنة
+      target.lastSync = new Date();
+      target.status = 'idle';
+      target.error = undefined;
+      
+      this.emit('sync_completed', target);
+      logger.info('تمت المزامنة المحلية بنجاح', { targetId: target.id });
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      logger.error('فشل في المزامنة المحلية', {
+        targetId: target.id,
+        error: errorMsg
+      });
+      throw error; // إعادة رمي الخطأ ليتم معالجته في المستوى الأعلى
+    }
   }
 
-  private async handleSyncRequest(): Promise<void> {
-    // معالجة طلب المزامنة من نظام آخر
+  private async handleSyncRequest(targetId: string, ws: WebSocket): Promise<void> {
+    const target = this.targets.get(targetId);
+    if (!target) return;
+
+    try {
+      const localChanges = await this.dbService.getUnsynced();
+      ws.send(JSON.stringify({
+        type: 'sync_response',
+        targetId,
+        data: localChanges
+      }));
+    } catch (error: unknown) {
+      logger.error('خطأ في معالجة طلب المزامنة', {
+        error: error instanceof Error ? error.message : String(error),
+        targetId
+      });
+      ws.send(JSON.stringify({
+        type: 'sync_error',
+        targetId,
+        error: error instanceof Error ? error.message : 'خطأ غير معروف'
+      }));
+    }
   }
 
-  private async handleSyncResponse(): Promise<void> {
-    // معالجة رد المزامنة من نظام آخر
+  private async handleSyncResponse(targetId: string, data: any): Promise<void> {
+    const target = this.targets.get(targetId);
+    if (!target) return;
+
+    try {
+      await this.dbService.applyRemoteChanges(data);
+      target.lastSync = new Date();
+      target.status = 'idle';
+      target.error = undefined;
+      this.emit('sync_completed', target);
+    } catch (error: unknown) {
+      target.status = 'error';
+      target.error = error instanceof Error ? error.message : String(error);
+      this.emit('sync_error', { target, error });
+    }
   }
 
   private handleStatusUpdate(targetId: string, status: string): void {

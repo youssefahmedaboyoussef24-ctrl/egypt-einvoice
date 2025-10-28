@@ -89,15 +89,7 @@ export class AdvancedPermissionsService {
     const role = await this.prismaClient.role.findUnique({
       where: { id },
       include: {
-        users: {
-          include: {
-            userRoles: {
-              include: {
-                role: true
-              }
-            }
-          }
-        },
+        users: true,
         groups: true
       }
     });
@@ -106,7 +98,7 @@ export class AdvancedPermissionsService {
       throw new Error('الدور غير موجود');
     }
 
-    if (role.userRoles.length > 0 || role.groups.length > 0) {
+    if (role.users.length > 0 || role.groups.length > 0) {
       throw new Error('لا يمكن حذف الدور لأنه مستخدم');
     }
 
@@ -222,10 +214,12 @@ export class AdvancedPermissionsService {
    * إضافة صلاحيات للمستخدم
    */
   public async assignRoleToUser(userId: number, roleId: number): Promise<void> {
-    await this.prismaClient.userRole.create({
+    await this.prismaClient.user.update({
+      where: { id: userId },
       data: {
-        userId,
-        roleId
+        userRoles: {
+          connect: { id: roleId }
+        }
       }
     });
 
@@ -236,10 +230,12 @@ export class AdvancedPermissionsService {
    * إزالة صلاحيات من المستخدم
    */
   public async removeRoleFromUser(userId: number, roleId: number): Promise<void> {
-    await this.prismaClient.userRole.deleteMany({
-      where: {
-        userId,
-        roleId
+    await this.prismaClient.user.update({
+      where: { id: userId },
+      data: {
+        userRoles: {
+          disconnect: { id: roleId }
+        }
       }
     });
 
@@ -258,11 +254,7 @@ export class AdvancedPermissionsService {
       const user = await this.prismaClient.user.findUnique({
         where: { id: userId },
         include: {
-          userRoles: {
-            include: {
-              role: true
-            }
-          }
+          userRoles: true
         }
       });
 
@@ -270,8 +262,8 @@ export class AdvancedPermissionsService {
         return false;
       }
 
-      for (const userRole of user.userRoles) {
-        const permissions = PermissionUtils.parsePermissions(userRole.role.permissions);
+      for (const role of user.userRoles) {
+        const permissions = PermissionUtils.parsePermissions(role.permissions);
         if (permissions.includes(permission)) {
           if (!context) {
             return true;
@@ -295,11 +287,12 @@ export class AdvancedPermissionsService {
     const user = await this.prismaClient.user.findUnique({
       where: { id: userId },
       include: {
-        users: {
+        userRoles: true,
+        userGroups: {
           include: {
-            userRoles: true
+            roles: true
           }
-        },
+        }
       }
     });
 
@@ -309,10 +302,17 @@ export class AdvancedPermissionsService {
 
     const allPermissions = new Set<Permission>();
     
-    for (const userRole of user.userRoles) {
-      const permissions = PermissionUtils.parsePermissions(userRole.role.permissions);
-      permissions.forEach(p => allPermissions.add(p));
-    }
+    // Get direct role permissions
+    const rolePermissions = user.userRoles?.map(role => 
+      PermissionUtils.parsePermissions(role.permissions)
+    ).flat() || [];
+
+    // Get permissions from user groups
+    const groupPermissions = user.userGroups?.map(group => 
+      group.roles.map(role => PermissionUtils.parsePermissions(role.permissions))
+    ).flat(2) || [];
+
+    [...rolePermissions, ...groupPermissions].forEach(p => allPermissions.add(p));
 
     return Array.from(allPermissions);
   }

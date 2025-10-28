@@ -1,13 +1,14 @@
 import { Router } from 'express';
-import type { EtaInvoiceResponse } from '../types/eta';
+import type { ETAResponse } from '../types/eta';
 import ETAService from '../services/etaService';
 import logger from '../config/logger';
+import { sendErrorResponse, ValidationError } from '../utils/errorHandling';
 const router = Router();
 // Validate company, fetch token, company data, and invoices in one step
 router.post('/validateCompany', async (req, res) => {
   const { clientId, clientSecret } = req.body;
   if (!clientId || !clientSecret) {
-    return res.status(400).json({ success: false, error: 'Client ID and Secret are required.' });
+    throw new ValidationError('Client ID and Secret are required', ['clientId', 'clientSecret']);
   }
   try {
     // 1. Get token from ETA
@@ -29,10 +30,12 @@ router.post('/validateCompany', async (req, res) => {
       });
       companyProfile = profileResponse.data;
     } catch (error: unknown) {
-      // ignore, not all accounts have access
       logger.debug('Failed to fetch company profile', { 
-        error: error instanceof Error ? error.message : String(error)
+        error: error instanceof Error ? error.message : String(error),
+        clientId
       });
+      // We continue without company profile as it's optional
+      companyProfile = null;
     }
 
     // 3. Fetch invoices
@@ -41,20 +44,24 @@ router.post('/validateCompany', async (req, res) => {
       const invoicesResponse = await require('axios').get('https://api.eta.gov.eg/api/v1.0/documentsubmissions', {
         headers: { Authorization: `Bearer ${token}` }
       });
-      const response = invoicesResponse.data as EtaInvoiceResponse;
-      const acceptedDocuments = response.acceptedDocuments || [];
+      const response = invoicesResponse.data as ETAResponse;
+      const acceptedDocuments = response.documents || [];
       if (acceptedDocuments.length > 0) {
         const firstInvoice = acceptedDocuments[0];
         companyId = firstInvoice.issuerId || firstInvoice.receiverId || '';
       }
-    } catch (invErr) {
-      // ignore, may be empty
+    } catch (error: unknown) {
+      logger.warn('Failed to fetch invoices', {
+        error: error instanceof Error ? error.message : String(error),
+        clientId
+      });
+      // We continue without invoices as they might be empty for new accounts
     }
 
     // 4. Store token and info in DB (Settings table, per company)
     const prisma = require('../config/dbManager').default.getInstance().getPrismaClient();
     
-    let invoices = [];
+    let invoices: any[] = [];
     // Update or create settings for this clientId
     let settings = await prisma.settings?.findFirst?.({ where: { clientId } });
     if (settings) {
@@ -96,18 +103,45 @@ router.post('/validateCompany', async (req, res) => {
       invoices,
       message: 'Company validated and invoices fetched successfully.'
     });
-  } catch (error) {
+      } catch (error: unknown) {
+      if (error instanceof ValidationError) {
+        return sendErrorResponse(res, error);
+      }
+      
+      // Check for Axios errors
+      const axiosError = error as { response?: { status: number; data: any } };
+      if (axiosError.response?.status === 401) {
+        return sendErrorResponse(res, new ValidationError('Invalid client credentials', ['clientId', 'clientSecret']));
+      }
+      
+      logger.error('Error in validateCompany', {
+        error: error instanceof Error ? error.message : String(error),
+        clientId
+      });
+    interface AxiosError {
+      response?: { 
+        status: number; 
+        data?: { 
+          error?: string;
+          message?: string;
+        } 
+      };
+      message?: string;
+    }
+
+    const error2 = error as AxiosError;
     let errorMsg = 'Unknown error';
-    if (error.response) {
-      if (error.response.status === 403 || error.response.status === 401) {
+    
+    if (error2.response) {
+      if (error2.response.status === 403 || error2.response.status === 401) {
         errorMsg = 'Client ID or Secret is incorrect.';
-      } else if (error.response.data && error.response.data.error) {
-        errorMsg = error.response.data.error;
+      } else if (error2.response.data?.error) {
+        errorMsg = error2.response.data.error;
       } else {
-        errorMsg = error.response.data?.message || error.message;
+        errorMsg = error2.response.data?.message || error2.message || errorMsg;
       }
     } else {
-      errorMsg = error.message;
+      errorMsg = error2.message || errorMsg;
     }
     return res.status(400).json({ success: false, error: errorMsg });
   }
@@ -138,12 +172,19 @@ router.get('/invoices', async (req, res) => {
       data: result.documents,
       metadata: result.metadata
     });
-  } catch (error: any) {
-    res.status(400).json({ 
-      success: false, 
-      error: error.message,
-      details: error.response?.data
+  } catch (error: unknown) {
+    logger.error('Error fetching invoices', {
+      error: error instanceof Error ? error.message : String(error),
+      filters: req.query
     });
+    
+    // Handle axios errors
+    const axiosError = error as { response?: { status: number; data: any } };
+    if (axiosError.response?.status === 401) {
+      return sendErrorResponse(res, new ValidationError('Authentication failed - invalid or expired token'));
+    }
+    
+    return sendErrorResponse(res, error);
   }
 });
 
@@ -170,12 +211,12 @@ router.post('/auth/status', async (_req, res) => {
     }
     // If no valid token
     return res.json({ success: false, error: 'No valid token', apiVersion: settings?.apiVersion });
-  } catch (err: any) {
-    return res.status(400).json({ success: false, error: err.message });
+  } catch (error: unknown) {
+    logger.error('Error checking auth status', {
+      error: error instanceof Error ? error.message : String(error)
+    });
+    return sendErrorResponse(res, error);
   }
-  // Fallback return for any unexpected code path
-  // return res.status(500).json({ success: false, error: 'Unknown error' });
-// ...existing code...
 });
 
 /**
@@ -188,12 +229,19 @@ router.get('/invoices/:id', async (req, res) => {
     const etaService = ETAService.getInstance();
     const details = await etaService.getInvoiceDetails(req.params.id);
     res.json({ success: true, data: details });
-  } catch (error: any) {
-    res.status(400).json({ 
-      success: false, 
-      error: error.message,
-      details: error.response?.data 
+  } catch (error: unknown) {
+    logger.error('Error fetching invoice details', {
+      error: error instanceof Error ? error.message : String(error),
+      invoiceId: req.params.id
     });
+    
+    // Handle axios errors
+    const axiosError = error as { response?: { status: number; data: any } };
+    if (axiosError.response?.status === 404) {
+      return sendErrorResponse(res, new ValidationError(`Invoice not found with ID: ${req.params.id}`));
+    }
+    
+    return sendErrorResponse(res, error);
   }
 });
 
@@ -210,12 +258,19 @@ router.get('/invoices/:id/pdf', async (req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=invoice_${req.params.id}.pdf`);
     res.send(pdfBuffer);
-  } catch (error: any) {
-    res.status(400).json({ 
-      success: false, 
-      error: error.message,
-      details: error.response?.data 
+  } catch (error: unknown) {
+    logger.error('Error downloading invoice PDF', {
+      error: error instanceof Error ? error.message : String(error),
+      invoiceId: req.params.id
     });
+    
+    // Handle axios errors
+    const axiosError = error as { response?: { status: number; data: any } };
+    if (axiosError.response?.status === 404) {
+      return sendErrorResponse(res, new ValidationError(`Invoice PDF not found for ID: ${req.params.id}`));
+    }
+    
+    return sendErrorResponse(res, error);
   }
 });
 
@@ -228,15 +283,30 @@ router.post('/invoices/download-multiple', async (req, res) => {
   try {
     const { invoiceIds } = req.body;
     if (!Array.isArray(invoiceIds) || invoiceIds.length === 0) {
-      return res.status(400).json({ success: false, error: 'Please provide an array of invoice IDs' });
+      throw new ValidationError('Please provide an array of invoice IDs', ['invoiceIds']);
     }
     const etaService = ETAService.getInstance();
     const zipBuffer = await etaService.downloadMultipleInvoices(invoiceIds);
     res.setHeader('Content-Type', 'application/zip');
     res.setHeader('Content-Disposition', 'attachment; filename=invoices.zip');
     return res.send(zipBuffer);
-  } catch (error: any) {
-    return res.status(400).json({ success: false, error: error.message, details: error.response?.data });
+  } catch (error: unknown) {
+    if (error instanceof ValidationError) {
+      return sendErrorResponse(res, error);
+    }
+
+    logger.error('Error downloading multiple invoices', {
+      error: error instanceof Error ? error.message : String(error),
+      invoiceIds: req.body.invoiceIds
+    });
+    
+    // Handle axios errors
+    const axiosError = error as { response?: { status: number; data: any } };
+    if (axiosError.response?.status === 404) {
+      return sendErrorResponse(res, new ValidationError('One or more invoices not found'));
+    }
+    
+    return sendErrorResponse(res, error);
   }
 });
 

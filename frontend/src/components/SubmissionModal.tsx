@@ -1,50 +1,70 @@
 import React, { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Typography,
+  CircularProgress,
+  Box,
+  Alert,
+} from '@mui/material';
 import { useLocalization } from '../context/LocalizationContext';
 import { useSettings } from '../context/SettingsContext';
-import { ICONS } from '../constants';
+import { validateDocument, signDocument, submitDocument } from '../services/api';
 import Button from './Button';
 
 interface SubmissionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  documentData: any;
 }
 
 type Step = 'validating' | 'signing' | 'sending' | 'done';
 
-const SubmissionModal: React.FC<SubmissionModalProps> = ({ isOpen, onClose }) => {
+const SubmissionModal: React.FC<SubmissionModalProps> = ({ isOpen, onClose, documentData }) => {
   const { t } = useLocalization();
   const { settings } = useSettings();
   const [currentStep, setCurrentStep] = useState<Step>('validating');
   const [isSuccess, setIsSuccess] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       // Reset state on open
       setCurrentStep('validating');
       setIsSuccess(null);
+      setError(null);
       
       const processSubmission = async () => {
-        // 1. Validation
-        await new Promise(res => setTimeout(res, 1000));
-        
-        // 2. Signing (conditional)
-        if (settings.apiVersion === 'v1.0') {
-          setCurrentStep('signing');
-          await new Promise(res => setTimeout(res, 1500));
-        }
-        
-        // 3. Sending
-        setCurrentStep('sending');
-        await new Promise(res => setTimeout(res, 2000));
+        try {
+          // 1. التحقق
+          setCurrentStep('validating');
+          await validateDocument(documentData);
+          
+          // 2. التوقيع (إذا كان مطلوباً)
+          if (settings.apiVersion === 'v1.0') {
+            setCurrentStep('signing');
+            await signDocument(documentData);
+          }
+          
+          // 3. الإرسال
+          setCurrentStep('sending');
+          await submitDocument(documentData);
 
-        // 4. Done (mock success)
-        setIsSuccess(true);
-        setCurrentStep('done');
+          // 4. اكتمال العملية
+          setIsSuccess(true);
+          setCurrentStep('done');
+        } catch (err) {
+          console.error('Submission error:', err);
+          setError(err instanceof Error ? err.message : 'خطأ في عملية التقديم');
+          setIsSuccess(false);
+          setCurrentStep('done');
+        }
       };
       
       processSubmission();
     }
-  }, [isOpen, settings.apiVersion]);
+  }, [isOpen, settings.apiVersion, documentData]);
 
   if (!isOpen) return null;
 

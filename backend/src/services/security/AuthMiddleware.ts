@@ -54,7 +54,6 @@ const handleJWTAuth = (
   }
 
   try {
-    import { JwtPayload } from '../../types/jwt';
     const decoded = jwt.verify(token, secret) as JwtPayload;
     req.user = {
       id: decoded.id,
@@ -63,11 +62,12 @@ const handleJWTAuth = (
       companyId: decoded.companyId
     };
     next();
-  } catch (error) {
+  } catch (error: unknown) {
+    const errorMsg = error instanceof Error ? error.message : 'رمز JWT غير صالح';
     return res.status(401).json({
       status: 'error',
       message: 'رمز JWT غير صالح',
-      error: error.message,
+      error: errorMsg,
     });
   }
 };

@@ -8,15 +8,26 @@ export async function setupTestDatabase() {
   const prisma = DatabaseManager.getInstance().getPrismaClient();
   
   // إنشاء بيانات الإعداد الافتراضية للاختبار
+  // Create a test company first
+  const company = await prisma.company.create({
+    data: {
+      name: 'Test Company',
+      taxNumber: 'TEST123',
+      address: 'Test Address'
+    }
+  });
+
+  // Then create settings linked to that company
   await prisma.settings.create({
     data: {
       apiVersion: 'v1.0',
       clientId: 'test-client-id',
       clientSecret: 'test-client-secret',
-      environment: 'test',
+      companyInfo: JSON.stringify({ environment: 'test' }),
       lastSync: new Date(),
       token: null,
-      tokenExpiry: null
+      tokenExpiry: null,
+      companyId: company.id
     }
   });
 }

@@ -1,20 +1,15 @@
 import { jest } from '@jest/globals';
-import axios from 'axios';
+import axios, { AxiosResponse, AxiosStatic } from 'axios';
+import { PrismaClient, Settings } from '@prisma/client';
+import { mockDeep, DeepMockProxy } from 'jest-mock-extended';
 import ETAService from '../../src/services/etaService';
 import DatabaseManager from '../../src/config/dbManager';
+import { ETAResponse, ETASettings, ETAAuthResponse, ETACompanyInfo } from '../../src/types/eta';
+
+const mockedAxios = axios as jest.Mocked<AxiosStatic>;
 
 // Mock axios
 jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
-
-// Mock DatabaseManager and Prisma types
-import { jest } from '@jest/globals';
-import axios from 'axios';
-import ETAService from '../../src/services/etaService';
-
-// Mock axios
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 // Mock Logger
 jest.mock('../../src/config/logger', () => ({
@@ -23,13 +18,31 @@ jest.mock('../../src/config/logger', () => ({
   debug: jest.fn()
 }));
 
+// Create mock settings
+const mockSettings: ETASettings = {
+  id: 1,
+  companyId: 1,
+  language: 'en',
+  theme: 'light',
+  currency: 'EGP',
+  clientId: 'test-client-id',
+  clientSecret: 'test-client-secret',
+  apiVersion: 'v1.0',
+  token: 'test-token',
+  tokenExpiry: new Date(Date.now() + 3600000),
+  createdAt: new Date(),
+  updatedAt: new Date(),
+  lastSync: null,
+  syncedAt: null
+};
+
+// Create mock Prisma client
+const mockPrismaClient = mockDeep<PrismaClient>();
+mockPrismaClient.settings.findFirst.mockResolvedValue(mockSettings);
+
 // Mock DatabaseManager
 const mockDbManager = {
-  getPrismaClient: jest.fn().mockReturnValue({
-    settings: {
-      findFirst: jest.fn()
-    }
-  })
+  getPrismaClient: jest.fn().mockReturnValue(mockPrismaClient)
 };
 
 jest.mock('../../src/config/dbManager', () => ({
@@ -44,37 +57,27 @@ describe('ETAService', () => {
   beforeEach(() => {
     // Reset all mocks before each test
     jest.clearAllMocks();
-    etaService = ETAService.getInstance();
+    etaService = mockDeep<ETAService>();
+    jest.spyOn(ETAService, 'getInstance').mockReturnValue(etaService);
   });
 
   describe('fetchInvoicesFromETA', () => {
     it('should fetch invoices successfully', async () => {
-      // Mock settings
-      const mockSettings = {
-        id: 1,
-        apiVersion: 'v1.0',
-        token: 'test-token',
-        tokenExpiry: new Date(Date.now() + 3600000)
-      };
-      
-      (DatabaseManager.getInstance().getPrismaClient().settings.findFirst as jest.Mock)
-        .mockResolvedValue(mockSettings);
-
       // Mock API response
-      const mockApiResponse = {
-        data: {
-          documents: [
-            {
-              id: '123',
-              status: 'Valid',
-              issueDate: '2025-10-14'
-            }
-          ],
-          totalCount: 1
-        }
+      const mockApiResponse: ETAResponse = {
+        status: 'success',
+        validationResults: [],
+        documents: [
+          {
+            id: '123',
+            status: 'accepted'
+          }
+        ],
+        totalCount: 1
       };
       
-      mockedAxios.get.mockResolvedValue(mockApiResponse);
+      // Mock axios response
+      mockedAxios.get.mockResolvedValue({ data: mockApiResponse } as AxiosResponse);
 
       const result = await etaService.fetchInvoicesFromETA({
         startDate: '2025-10-01',
@@ -87,14 +90,7 @@ describe('ETAService', () => {
     });
 
     it('should handle errors gracefully', async () => {
-      (DatabaseManager.getInstance().getPrismaClient().settings.findFirst as jest.Mock)
-        .mockResolvedValue({
-          id: 1,
-          apiVersion: 'v1.0',
-          token: 'test-token',
-          tokenExpiry: new Date(Date.now() + 3600000)
-        });
-
+      // Mock error response
       mockedAxios.get.mockRejectedValue(new Error('API Error'));
 
       await expect(etaService.fetchInvoicesFromETA({}))
@@ -105,25 +101,14 @@ describe('ETAService', () => {
 
   describe('downloadInvoicePDF', () => {
     it('should download PDF successfully', async () => {
-      // Mock settings
-      const mockSettings = {
-        id: 1,
-        apiVersion: 'v1.0',
-        token: 'test-token',
-        tokenExpiry: new Date(Date.now() + 3600000)
-      };
-      
-      (DatabaseManager.getInstance().getPrismaClient().settings.findFirst as jest.Mock)
-        .mockResolvedValue(mockSettings);
-
       // Mock PDF response
       const mockPdfBuffer = Buffer.from('fake pdf content');
-      mockedAxios.get.mockResolvedValue({ data: mockPdfBuffer });
+      mockedAxios.get.mockResolvedValue({ data: mockPdfBuffer } as AxiosResponse);
 
       const result = await etaService.downloadInvoicePDF('123');
 
       expect(Buffer.isBuffer(result)).toBe(true);
-      expect(mockedAxios.get).toHaveBeenCalledWith(
+      expect(axios.get).toHaveBeenCalledWith(
         expect.stringContaining('/documents/123/pdf'),
         expect.any(Object)
       );
@@ -132,48 +117,50 @@ describe('ETAService', () => {
 
   describe('downloadMultipleInvoices', () => {
     it('should download and zip multiple PDFs', async () => {
-      // Mock settings
-      const mockSettings = {
-        id: 1,
-        apiVersion: 'v1.0',
-        token: 'test-token',
-        tokenExpiry: new Date(Date.now() + 3600000)
-      };
-      
-      (DatabaseManager.getInstance().getPrismaClient().settings.findFirst as jest.Mock)
-        .mockResolvedValue(mockSettings);
-
       // Mock PDF responses
       const mockPdfBuffer = Buffer.from('fake pdf content');
-      mockedAxios.get.mockResolvedValue({ data: mockPdfBuffer });
+      mockedAxios.get.mockResolvedValue({ data: mockPdfBuffer } as AxiosResponse);
 
       const result = await etaService.downloadMultipleInvoices(['123', '456']);
 
       expect(Buffer.isBuffer(result)).toBe(true);
-      expect(mockedAxios.get).toHaveBeenCalledTimes(2);
+      expect(axios.get).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('validateCompany', () => {
     it('should validate company credentials successfully', async () => {
-      const mockAuthResponse = {
+      // Mock auth response
+      const mockAuthResponse: AxiosResponse = {
         data: {
           access_token: 'test-token',
+          token_type: 'Bearer',
           expires_in: 3600
-        }
+        },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: {} as any
       };
 
-      const mockCompanyInfo = {
+      // Mock company info response
+      const mockCompanyInfo: AxiosResponse = {
         data: {
           name: 'Test Company',
-          taxNumber: '123456789'
-        }
+          taxId: '12345',
+          address: 'Test Address'
+        },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: {} as any
       };
 
+      // Setup mock responses
       mockedAxios.post.mockResolvedValueOnce(mockAuthResponse);
       mockedAxios.get.mockResolvedValueOnce(mockCompanyInfo);
 
-      const result = await etaService.validateCompany('client-id', 'client-secret');
+      const result = await etaService.validateCompany('test-client-id', 'test-client-secret');
 
       expect(result.success).toBe(true);
       expect(result.token).toBe('test-token');

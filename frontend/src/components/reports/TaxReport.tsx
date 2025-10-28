@@ -311,7 +311,7 @@ export const TaxReport: React.FC<TaxReportProps> = ({ onExport, isLoading }) => 
                   </TableCell>
                   <TableCell>
                     <Chip
-                      label={t(\`reports.status.\${report.submissionStatus}\`)}
+                      label={t(`reports.status.${report.submissionStatus}`)}
                       size="small"
                       color={getStatusColor(report.submissionStatus)}
                     />

@@ -1,5 +1,22 @@
 import axios from 'axios';
-import { PrismaClient, Settings } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+
+// Define a local Settings type or import from generated Prisma types if available
+interface Settings {
+  id: number;
+  apiVersion?: string | null;
+  clientId?: string | null;
+  clientSecret?: string | null;
+  token?: string | null;
+  tokenExpiry?: Date | null;
+  lastSync?: Date | null;
+  syncedAt?: Date | null;
+  language?: string | null;
+  theme?: string | null;
+  currency?: string | null;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
 import logger from '../config/logger';
 
 interface TokenInfo {

@@ -3,12 +3,25 @@ export enum Role {
   USER = 'USER'
 }
 
+export enum DocumentType {
+  Invoice = 'I',
+  CreditNote = 'C',
+  DebitNote = 'D'
+}
+
+export enum ReceiverType {
+  Business = 'B',
+  Person = 'P',
+  Foreign = 'F'
+}
+
 export enum InvoiceStatus {
   DRAFT = 'DRAFT',
   SUBMITTED = 'SUBMITTED',
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED',
-  CANCELLED = 'CANCELLED'
+  CANCELLED = 'CANCELLED',
+  PROCESSING = 'PROCESSING'
 }
 
 export enum DocumentStatus {

@@ -17,14 +17,34 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({ isOpen, onClose }) =>
   const [isProcessing, setIsProcessing] = useState(false);
   const [summary, setSummary] = useState('');
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
       setFile(selectedFile);
-      // Mock file processing
-      const count = Math.floor(Math.random() * (150 - 10 + 1)) + 10;
-      const type = activeTab === 'invoices' ? 'invoice(s)' : 'receipt(s)';
-      setSummary(t('fileSummary').replace('{count}', count.toString()).replace('{type}', type));
+      setIsProcessing(true);
+      setSummary('');
+      
+      try {
+        const response = await window.electron.invoke('bulk-import-invoices', selectedFile.path);
+        
+        if (response.success) {
+          const { valid, errors } = response.data;
+          setSummary(
+            t('bulkUploadSummary', {
+              validCount: valid.length,
+              errorCount: errors.length,
+              type: activeTab === 'invoices' ? t('invoice') : t('receipt')
+            })
+          );
+        } else {
+          setSummary(t('errors.uploadFailed'));
+        }
+      } catch (error) {
+        console.error('Bulk upload error:', error);
+        setSummary(t('errors.unexpectedError'));
+      } finally {
+        setIsProcessing(false);
+      }
     }
   };
 
@@ -99,11 +119,32 @@ const BulkUploadModal: React.FC<BulkUploadModalProps> = ({ isOpen, onClose }) =>
         )}
 
         <div className="flex justify-end gap-4 mt-6">
-          <Button variant="secondary" onClick={handleClose}>
+          <Button variant="secondary" onClick={handleClose} disabled={isProcessing}>
             {t('cancel')}
           </Button>
-          <Button variant="primary" disabled={!file}>
-            {t('processAndSend')}
+          <Button 
+            variant="primary" 
+            disabled={!file || isProcessing}
+            onClick={async () => {
+              if (!file) return;
+              setIsProcessing(true);
+              
+              try {
+                const response = await window.electron.invoke('process-bulk-invoices', file.path);
+                if (response.success) {
+                  handleClose();
+                } else {
+                  setSummary(t('errors.processingFailed'));
+                }
+              } catch (error) {
+                console.error('Processing error:', error);
+                setSummary(t('errors.unexpectedError'));
+              } finally {
+                setIsProcessing(false);
+              }
+            }}
+          >
+            {isProcessing ? t('processing') : t('processAndSend')}
           </Button>
         </div>
       </div>

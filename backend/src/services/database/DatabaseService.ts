@@ -3,9 +3,28 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 // import logger from '../config/logger';
 
+type PrismaModelName = keyof Omit<PrismaClient, 
+    '$connect' | '$disconnect' | '$execute' | '$executeRaw' | '$executeRawUnsafe' | 
+    '$on' | '$transaction' | '$use' | '$queryRaw' | '$queryRawUnsafe' | '$extends'>;
+
+interface DatabaseChange {
+    type: 'CREATE' | 'UPDATE' | 'DELETE';
+    model: PrismaModelName;
+    data?: any;
+    where?: any;
+}
+
 export class DatabaseService {
     private static instance: DatabaseService;
     private prisma: PrismaClient;
+    
+    private readonly methods: Record<string, string[]> = {
+        'find': ['findMany', 'findFirst', 'findUnique'],
+        'create': ['create', 'createMany'],
+        'update': ['update', 'updateMany'],
+        'delete': ['delete', 'deleteMany'],
+        'upsert': ['upsert']
+    };
 
     private constructor() {
         this.prisma = new PrismaClient();
@@ -46,41 +65,59 @@ export class DatabaseService {
         return await this.prisma.$transaction(fn);
     }
 
-    async find<T extends keyof PrismaClient>(
-        model: T,
-        where: any
-    ): Promise<any[]> {
+    // type and interface should be outside the class, already defined above
+
+    public async applyLocalChanges(changes: DatabaseChange[]): Promise<void> {
+        try {
+            await this.prisma.$transaction(async (prisma) => {
+                for (const change of changes) {
+                    const model = prisma[change.model] as any;
+                    switch (change.type) {
+                        case 'CREATE':
+                            await model.create({ data: change.data });
+                            break;
+                        case 'UPDATE':
+                            await model.update({ where: change.where, data: change.data });
+                            break;
+                        case 'DELETE':
+                            await model.delete({ where: change.where });
+                            break;
+                    }
+                }
+            });
+        } catch (error) {
+            throw new Error(`Failed to apply local changes: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+    public async applyRemoteChanges(changes: DatabaseChange[]): Promise<void> {
+        try {
+            await this.prisma.$transaction(async (prisma) => {
+                for (const change of changes) {
+                    const model = prisma[change.model] as any;
+                    switch (change.type) {
+                        case 'CREATE':
+                            await model.create({ data: change.data });
+                            break;
+                        case 'UPDATE':
+                            await model.update({ where: change.where, data: change.data });
+                            break;
+                        case 'DELETE':
+                            await model.delete({ where: change.where });
+                            break;
+                    }
+                }
+            });
+        } catch (error) {
+            throw new Error(`Failed to apply remote changes: ${error instanceof Error ? error.message : String(error)}`);
+        }
+    }
+
+    public async find<T extends keyof PrismaClient>(model: T, where: any): Promise<any[]> {
         const client = this.prisma[model] as any;
         return await client.findMany({ where });
     }
 
-    async findAll<T extends keyof PrismaClient>(
-        model: T
-    ): Promise<any[]> {
-        const client = this.prisma[model] as any;
-        return await client.findMany();
-    }
-
-    async findOne<T extends keyof PrismaClient>(
-        model: T,
-        where: any
-    ): Promise<any | null> {
-        const client = this.prisma[model] as any;
-        return await client.findFirst({ where });
-    }
-
-    async create<T extends keyof PrismaClient>(
-        model: T,
-        data: any
-    ): Promise<any> {
-        const client = this.prisma[model] as any;
-        return await client.create({ data });
-    }
-
-    async upsert<T extends keyof PrismaClient>(
-        model: T,
-        data: any
-    ): Promise<any> {
+    public async upsert<T extends keyof PrismaClient>(model: T, data: any): Promise<any> {
         const { id, ...updateData } = data;
         const client = this.prisma[model] as any;
         return await client.upsert({
@@ -90,45 +127,35 @@ export class DatabaseService {
         });
     }
 
-    async update<T extends keyof PrismaClient>(
-        model: T,
-        where: any,
-        data: any
-    ): Promise<any> {
+    public async update<T extends keyof PrismaClient>(model: T, where: any, data: any): Promise<any> {
         const client = this.prisma[model] as any;
         return await client.update({ where, data });
     }
 
-    async delete<T extends keyof PrismaClient>(
-        model: T,
-        where: any
-    ): Promise<any> {
+    public async delete<T extends keyof PrismaClient>(model: T, where: any): Promise<any> {
         const client = this.prisma[model] as any;
         return await client.delete({ where });
     }
 
-    async exists<T extends keyof PrismaClient>(
-        model: T,
-        where: any
-    ): Promise<boolean> {
+    public async exists<T extends keyof PrismaClient>(model: T, where: any): Promise<boolean> {
         const client = this.prisma[model] as any;
         const count = await client.count({ where });
         return count > 0;
     }
 
-    async insertInvoices(invoices: Prisma.InvoiceCreateManyInput[]): Promise<void> {
+    public async insertInvoices(invoices: any[]): Promise<void> {
         await this.prisma.invoice.createMany({
             data: invoices,
         });
     }
 
-    async insertCustomers(customers: Prisma.CustomerCreateManyInput[]): Promise<void> {
+    public async insertCustomers(customers: any[]): Promise<void> {
         await this.prisma.customer.createMany({
             data: customers,
         });
     }
 
-    async getUnsynced(): Promise<Prisma.DocumentGetPayload<{}>[]> {
+    public async getUnsynced(): Promise<any[]> {
         return await this.prisma.document.findMany({
             where: {
                 OR: [

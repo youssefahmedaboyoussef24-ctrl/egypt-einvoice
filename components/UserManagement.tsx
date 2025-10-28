@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { withDatabaseCheck } from './withDatabaseCheck';
 import { useDatabaseData } from '../hooks/useDatabase';
-import { User } from '@prisma/client';
+import { User } from '../types/prisma';
 import { Button } from './Button';
 import { Input } from './Input';
 

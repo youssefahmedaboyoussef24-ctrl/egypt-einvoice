@@ -1,51 +1,83 @@
-﻿import { Permission } from "./permissions";
-import type { PrismaClient } from "@prisma/client";
+﻿
+// Define local types/interfaces for User, Role, UserGroup
+export interface User {
+  id: number;
+  email: string;
+  username: string;
+  password: string;
+  isActive: boolean;
+  companyId: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
-// Base types from Prisma schema
 export interface Role {
   id: number;
   name: string;
   description: string;
-  permissions: string; // JSON string of Permission[]
+  permissions: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UserGroup {
+  id: number;
+  name: string;
+  description: string | null;
+  roles: RoleWithParsedPermissions[];
+  users?: UserWithRolesAndGroups[];
+  createdAt: Date;
+}
+import { Permission } from "./permissions";
+
+// Extend base types from Prisma schema
+export interface Role {
+  id: number;
+  name: string;
+  description: string;
+  permissions: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export interface RoleWithParsedPermissions extends Role {
-  parsedPermissions: Permission[]; // Runtime-parsed permissions from JSON string
+  parsedPermissions: Permission[];
+  users?: User[];
+  groups?: UserGroup[];
 }
 
-export interface User {
+export interface UserWithRolesAndGroups {
   id: number;
   email: string;
   username: string;
   password: string;
   role: string;
   isActive: boolean;
-  companyId?: number | null;
+  companyId: number | null;
   createdAt: Date;
   updatedAt: Date;
-}
-
-export interface UserWithRolesAndGroups extends User {
-  userRoles?: RoleWithParsedPermissions[];
+  userRoles?: Role[];
   userGroups?: UserGroup[];
 }
 
 export interface UserGroup {
   id: number;
   name: string;
-  description?: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  description: string | null;
   roles: RoleWithParsedPermissions[];
   users?: UserWithRolesAndGroups[];
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface TimeRestriction {
   startHour: number;
   endHour: number;
   workingDays?: boolean;
+}
+
+export interface RuntimeRole extends Omit<Role, 'permissions'> {
+  parsedPermissions: Permission[];
 }
 
 export interface PermissionContext {

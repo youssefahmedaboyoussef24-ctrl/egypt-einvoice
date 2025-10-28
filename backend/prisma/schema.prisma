@@ -1,11 +1,4 @@
-model InvoiceBatch {
-  id         Int       @id @default(autoincrement())
-  batchName  String
-  status     String    @default("PENDING")
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-  documents  Document[]
-}
+// InvoiceBatch model should be at the end, after Document is defined
 generator client {
   provider = "prisma-client-js"
 }
@@ -28,6 +21,11 @@ model User {
   userGroups  UserGroup[] @relation("UserToGroup")
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+  
+  @@index([email])
+  @@index([companyId])
+  @@index([isActive])
+  @@index([role])
   @@map("users")
 }
 
@@ -40,6 +38,8 @@ model Role {
   groups      UserGroup[] @relation("RoleToGroup")
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
+  
+  @@index([name])
   @@map("roles")
 }
 
@@ -51,18 +51,18 @@ model UserGroup {
   users       User[]    @relation("UserToGroup")
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  
+  @@index([name])
   @@map("userGroups")
 }
 
-// Many-to-many relationships are handled through the @relation attributes in User, Role, and UserGroup models
-
 model Company {
-  id           Int        @id @default(autoincrement())
+  id           Int           @id @default(autoincrement())
   name         String
-  taxNumber    String     @unique
+  taxNumber    String        @unique
   address      String
   phone        String?
-  isActive     Boolean    @default(true)
+  isActive     Boolean       @default(true)
   users        User[]
   accounts     Account[]
   customers    Customer[]
@@ -73,101 +73,137 @@ model Company {
   journals     Journal[]
   settings     Settings?
   transactions Transaction[]
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  @@index([taxNumber])
+  @@index([isActive])
+  @@index([name])
 }
 
 model Document {
-  id              Int       @id @default(autoincrement())
-  uuid            String    @unique @default(uuid())
-  filename        String
-  path            String
-  type            String
-  size            Int
-  status          String     @default("PENDING")
-  submissionUUID  String?   @unique
+  id               Int                 @id @default(autoincrement())
+  uuid             String              @unique @default(uuid())
+  filename         String
+  path             String
+  type             String
+  size             Int
+  status           String              @default("PENDING")
+  submissionUUID   String?             @unique
   dateTimeReceived DateTime?
   lastResponseSync DateTime?
   lastStatusUpdate DateTime?
-  submissionId    String?
-  internalId      String?   @unique
-  submittedAt     DateTime?
-  issuerId        String?
-  totalAmount     Float?
-  totalDiscount   Float?
-  totalSales      Float?
-  syncedAt        DateTime?
-  content         String?
-  items           String?   // JSON stored as string
-  companyId       Int
-  company         Company   @relation(fields: [companyId], references: [id])
-  invoiceId       Int?
-  invoice         Invoice?  @relation(fields: [invoiceId], references: [id])
-  invoiceBatchId  Int?
-  invoiceBatch    InvoiceBatch? @relation(fields: [invoiceBatchId], references: [id])
-  responses       DocumentResponse[]
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  submissionId     String?
+  internalId       String?             @unique
+  submittedAt      DateTime?
+  issuerId         String?
+  totalAmount      Float?
+  totalDiscount    Float?
+  totalSales       Float?
+  syncedAt         DateTime?
+  content          String?
+  items            String?             // JSON stored as string
+  dateTimeIssued   DateTime?
+  companyId        Int
+  company          Company             @relation(fields: [companyId], references: [id])
+  invoiceId        Int?
+  invoice          Invoice?            @relation(fields: [invoiceId], references: [id])
+  invoiceBatchId   Int?
+  invoiceBatch     InvoiceBatch?       @relation(fields: [invoiceBatchId], references: [id])
+  responses        DocumentResponse[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  
+  @@index([status])
+  @@index([companyId])
+  @@index([status, companyId])
+  @@index([submissionId])
+  @@index([internalId])
+  @@index([type])
+  @@index([dateTimeIssued])
+  @@index([createdAt])
 }
 
 model Account {
-  id          Int           @id @default(autoincrement())
-  name        String
-  type        String
-  balance     Float         @default(0)
-  companyId   Int
-  company     Company       @relation(fields: [companyId], references: [id])
+  id           Int           @id @default(autoincrement())
+  name         String
+  type         String
+  balance      Float         @default(0)
+  companyId    Int
+  company      Company       @relation(fields: [companyId], references: [id])
   transactions Transaction[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  
+  @@index([companyId])
+  @@index([type])
+  @@index([companyId, type])
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  name        String
-  code        String   @unique
-  unitPrice   Float
-  companyId   Int
-  company     Company  @relation(fields: [companyId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  name      String
+  code      String   @unique
+  unitPrice Float
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([code])
+  @@index([companyId])
+  @@index([name])
 }
 
 model Customer {
-  id          Int      @id @default(autoincrement())
-  name        String
-  taxNumber   String   @unique
-  address     String
-  phone       String?
-  companyId   Int
-  company     Company  @relation(fields: [companyId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  name      String
+  taxNumber String   @unique
+  address   String
+  phone     String?
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([taxNumber])
+  @@index([companyId])
+  @@index([name])
 }
 
 model Supplier {
-  id          Int      @id @default(autoincrement())
-  name        String
-  taxNumber   String   @unique
-  address     String
-  phone       String?
-  companyId   Int
-  company     Company  @relation(fields: [companyId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  name      String
+  taxNumber String   @unique
+  address   String
+  phone     String?
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([taxNumber])
+  @@index([companyId])
+  @@index([name])
 }
 
 model Transaction {
-  id          Int      @id @default(autoincrement())
-  amount      Float
-  type        String
-  date        DateTime @default(now())
-  accountId   Int
-  account     Account  @relation(fields: [accountId], references: [id])
-  companyId   Int
-  company     Company  @relation(fields: [companyId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  type      String
+  date      DateTime @default(now())
+  accountId Int
+  account   Account  @relation(fields: [accountId], references: [id])
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([accountId])
+  @@index([companyId])
+  @@index([date])
+  @@index([type])
+  @@index([companyId, date])
 }
 
 model Journal {
@@ -178,53 +214,104 @@ model Journal {
   company     Company  @relation(fields: [companyId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  
+  @@index([companyId])
+  @@index([date])
+  @@index([companyId, date])
 }
 
 model Settings {
   id           Int       @id @default(autoincrement())
   companyId    Int       @unique
   company      Company   @relation(fields: [companyId], references: [id])
-  language     String    @default("ar")
-  theme        String    @default("light")
-  currency     String    @default("EGP")
+  language     String?   @default("ar")
+  theme        String?   @default("light")
+  currency     String?   @default("EGP")
   clientId     String?
   clientSecret String?
-  apiVersion   String?   @default("v1.0")
+  apiVersion   String?
   token        String?
   tokenExpiry  DateTime?
   lastSync     DateTime?
   syncedAt     DateTime?
+  companyInfo  String?   // JSON stored as string
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  
+  @@index([companyId])
+}
+
+model InvoiceItem {
+  id          Int      @id @default(autoincrement())
+  description String
+  quantity    Float
+  unitPrice   Float
+  total       Float
+  taxRate     Float
+  taxAmount   Float
+  invoiceId   Int
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([invoiceId])
 }
 
 model Invoice {
-  id            Int            @id @default(autoincrement())
-  invoiceNumber String         @unique
-  issueDate     DateTime       @default(now())
+  id            Int           @id @default(autoincrement())
+  internalId    String        @unique
+  invoiceNumber String?       @unique
+  issueDate     DateTime      @default(now())
   dueDate       DateTime?
   totalAmount   Float
-  vatAmount     Float
-  status        String         @default("DRAFT")
+  totalTax      Float
+  vatAmount     Float?
+  status        String        @default("DRAFT")
+  paymentMethod String?
+  paymentTerms  String?
   etaId         String?
   etaStatus     String?
   companyId     Int
-  company       Company        @relation(fields: [companyId], references: [id])
+  company       Company       @relation(fields: [companyId], references: [id])
   documents     Document[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  lineItems     InvoiceItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  @@index([status])
+  @@index([companyId])
+  @@index([status, companyId])
+  @@index([issueDate])
+  @@index([internalId])
+  @@index([etaId])
 }
 
 model DocumentResponse {
-  id          Int       @id @default(autoincrement())
-  documentId  Int
-  document    Document  @relation(fields: [documentId], references: [id])
-  responseId  String
-  status      String
-  message     String?
-  error       String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id         Int      @id @default(autoincrement())
+  documentId Int
+  document   Document @relation(fields: [documentId], references: [id])
+  responseId String
+  status     String
+  message    String?
+  error      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  @@index([documentId])
+  @@index([status])
+  @@index([responseId])
+}
+
+model InvoiceBatch {
+  id        Int        @id @default(autoincrement())
+  batchName String
+  status    String     @default("PENDING")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  documents Document[]
+  
+  @@index([status])
+  @@index([createdAt])
 }
 
 // Enums are handled in TypeScript since SQLite doesn't support them

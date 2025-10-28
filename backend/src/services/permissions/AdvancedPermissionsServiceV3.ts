@@ -53,7 +53,11 @@ export class AdvancedPermissionsService {
       const user = await this.prismaClient.user.findUnique({
         where: { id: userId },
         include: { 
-          userRoles: true
+          userRoles: {
+            select: {
+              permissions: true
+            }
+          }
         }
       });
 
@@ -62,8 +66,8 @@ export class AdvancedPermissionsService {
       }
 
       // فحص صلاحيات الأدوار المباشرة
-      for (const userRole of user.userRoles) {
-        const permissions = JSON.parse(userRole.role.permissions) as Permission[];
+      for (const role of user.userRoles) {
+        const permissions = JSON.parse(role.permissions) as Permission[];
         if (permissions.includes(permission)) {
           return true;
         }
@@ -93,11 +97,12 @@ export class AdvancedPermissionsService {
       }
 
       return false;
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : String(error);
       logger.error('خطأ في التحقق من الصلاحيات', {
         userId,
         permission,
-        error: error instanceof Error ? error.message : String(error)
+        error: errorMsg
       });
       return false;
     }
@@ -128,7 +133,7 @@ export class AdvancedPermissionsService {
 
     return {
       ...group,
-      description: group.description === null ? undefined : group.description,
+      description: group.description === null ? null : group.description,
       roles: group.roles.map(role => ({
         ...role,
         parsedPermissions: JSON.parse(role.permissions) as Permission[]

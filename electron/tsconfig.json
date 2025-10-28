@@ -5,6 +5,7 @@
     "outDir": "../dist_electron",
     "moduleResolution": "node",
     "allowJs": true,
+    "jsx": "react-jsx",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
@@ -15,13 +16,29 @@
     "paths": {
       "@/*": ["./*"]
     },
-    "types": ["electron", "node", "../electron/types/sqlite3"]
+    "typeRoots": [
+      "../node_modules/@types",
+      "../node_modules/electron/electron.d.ts",
+      "./types"
+    ],
+    "types": [
+      "node"
+    ]
   },
   "include": [
-    "**/*.ts",
+    "./**/*.ts",
+    "./**/*.tsx",
     "../types.ts",
-    "../src/constants/**/*.ts",
     "../electron.ts",
-    "../backend/src/config/dbManager.ts"
+    "../backend/src/config/dbManager.ts",
+    "./types/**/*.d.ts",
+    "../node_modules/electron/electron.d.ts",
+    "../src/constants/invoiceConstants.ts",
+    "../src/constants/documentConstants.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "dist_electron"
   ]
 }

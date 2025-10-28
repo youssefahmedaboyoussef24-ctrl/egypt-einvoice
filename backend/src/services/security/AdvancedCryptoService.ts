@@ -15,6 +15,7 @@ export class AdvancedCryptoService {
 
   constructor(_logger: any, config: EncryptionConfig) {
     this.config = config;
+    this.masterKey = Buffer.alloc(0); // Will be properly initialized in initialize()
   }
 
   async generateHash(data: string): Promise<string> {

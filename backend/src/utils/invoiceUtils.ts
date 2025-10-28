@@ -26,13 +26,15 @@ export const calculateTotals = (items: z.infer<typeof invoiceItemSchema>[]) => {
   return items.reduce((acc, item) => {
     const itemTotal = item.quantity * item.unitPrice * (1 - item.discount / 100);
     const itemVAT = itemTotal * (item.taxRate / 100);
+    const itemTax = itemVAT;
     
     return {
       subTotal: acc.subTotal + itemTotal,
       totalVAT: acc.totalVAT + itemVAT,
+      totalTax: acc.totalTax + itemTax,
       total: acc.total + itemTotal + itemVAT
     };
-  }, { subTotal: 0, totalVAT: 0, total: 0 });
+  }, { subTotal: 0, totalVAT: 0, totalTax: 0, total: 0 });
 };
 
 // Generate invoice number

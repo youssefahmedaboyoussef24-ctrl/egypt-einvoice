@@ -113,8 +113,8 @@ export class SearchService {
   /**
    * بناء شروط البحث
    */
-  private buildWhereClause(filters: SearchFilters): Prisma.DocumentWhereInput {
-    const where: Prisma.DocumentWhereInput = {};
+  private buildWhereClause(filters: SearchFilters): any {
+    const where: any = {};
     const conditions: any[] = [];
 
     // معالجة الكلمة المفتاحية

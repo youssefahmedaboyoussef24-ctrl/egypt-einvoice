@@ -1,0 +1,734 @@
+--- a/src/controllers/invoiceController.ts
++++ b/src/controllers/invoiceController.ts
+@@ -1,6 +1,7 @@
+ import { Request, Response } from 'express';
+ import DatabaseManager from '../config/dbManager';
+ import { createInvoiceSchema, calculateTotals, generateInvoiceNumber } from '../utils/invoiceUtils';
++import { getErrorMessage } from '../utils/errorHelper';
+ // ...existing code...
+ 
+ /**
+@@ -59,7 +60,7 @@
+       data: invoice
+     });
+   } catch (error: any) {-    return res.status(500).json({ success: false, message: error.message || 'Internal server error' });
++    return res.status(500).json({ success: false, message: getErrorMessage(error) || 'Internal server error' });
+   }
+ };
+ 
+@@ -116,7 +117,7 @@
+       data: updatedInvoice
+     });
+   } catch (error: any) {-    return res.status(500).json({ success: false, message: error.message || 'Internal server error' });-    return res.status(500).json({ success: false, message: error.message || 'Internal server error' });
++    return res.status(500).json({ success: false, message: getErrorMessage(error) || 'Internal server error' });
+   }
+ };
+ 
+@@ -156,7 +157,7 @@
+       data: invoice
+     });
+   } catch (error: any) {-    return res.status(500).json({ success: false, message: error.message || 'Internal server error' });
++    return res.status(500).json({ success: false, message: getErrorMessage(error) || 'Internal server error' });
+   }
+ };
+ 
+@@ -185,7 +186,7 @@
+       data: invoices
+     });
+   } catch (error: any) {-    return res.status(500).json({ success: false, message: error.message || 'Internal server error' });
++    return res.status(500).json({ success: false, message: getErrorMessage(error) || 'Internal server error' });
+   }
+   return res.status(500).json({ success: false, message: 'Unknown error' });
+   return res.status(500).json({ success: false, message: 'Unknown error' });
+--- a/src/routes/etaRoutes.ts
++++ b/src/routes/etaRoutes.ts
+@@ -2,6 +2,7 @@
+ import type { EtaInvoiceResponse } from '../types/eta';
+ import ETAService from '../services/etaService';
+ import logger from '../config/logger';
++import { getErrorMessage } from '../utils/errorHelper';
+ const router = Router();
+ // Validate company, fetch token, company data, and invoices in one step
+ router.post('/validateCompany', async (req, res) => {
+@@ -31,7 +32,7 @@
+     } catch (error: unknown) {
+       // ignore, not all accounts have access
+       logger.debug('Failed to fetch company profile', { -        error: error instanceof Error ? error.message : String(error)
++        error: error instanceof Error ? getErrorMessage(error) : String(error)
+       });
+     }
+ 
+@@ -96,7 +97,8 @@
+       invoices,
+       message: 'Company validated and invoices fetched successfully.'
+     });-  } catch (error) {
++  } catch (error: unknown) {
++    const err: any = error;
+     let errorMsg = 'Unknown error';
+     if (error.response) {
+       if (error.response.status === 403 || error.response.status === 401) {
+@@ -104,10 +106,10 @@
+       } else if (error.response.data && error.response.data.error) {
+         errorMsg = error.response.data.error;
+       } else {-        errorMsg = error.response.data?.message || error.message;
++        errorMsg = error.response.data?.message || getErrorMessage(error);
+       }
+     } else {-      errorMsg = error.message;
++      errorMsg = getErrorMessage(error);
+     }
+     return res.status(400).json({ success: false, error: errorMsg });
+   }
+@@ -141,7 +143,7 @@
+   } catch (error: any) {
+     res.status(400).json({ 
+       success: false, -      error: error.message,
++      error: getErrorMessage(error),
+       details: error.response?.data
+     });
+   }
+@@ -191,7 +193,7 @@
+   } catch (error: any) {
+     res.status(400).json({ 
+       success: false, -      error: error.message,
++      error: getErrorMessage(error),
+       details: error.response?.data 
+     });
+   }
+@@ -213,7 +215,7 @@
+   } catch (error: any) {
+     res.status(400).json({ 
+       success: false, -      error: error.message,
++      error: getErrorMessage(error),
+       details: error.response?.data 
+     });
+   }
+@@ -236,7 +238,7 @@
+     res.setHeader('Content-Disposition', 'attachment; filename=invoices.zip');
+     return res.send(zipBuffer);
+   } catch (error: any) {-    return res.status(400).json({ success: false, error: error.message, details: error.response?.data });
++    return res.status(400).json({ success: false, error: getErrorMessage(error), details: error.response?.data });
+   }
+ });
+ 
+--- a/src/services/apiService.ts
++++ b/src/services/apiService.ts
+@@ -4,6 +4,7 @@
+ import { ValidationService } from './validationService';
+ import DatabaseManager from '../config/dbManager';
+ import logger from '../config/logger';
++import { getErrorMessage } from '../utils/errorHelper';
+ 
+ /**
+  * خدمة لإدارة جميع طلبات API
+@@ -140,12 +141,12 @@
+     } catch (error: any) {
+       const documentation = this.getEndpointDocumentation(endpointKey, subKey);
+       const knownError = documentation?.errors?.find(e => -        error.message.includes(e.code) || error.message.includes(e.message)
++        getErrorMessage(error).includes(e.code) || getErrorMessage(error).includes(e.message)
+       );
+ 
+       const errorDetails = {
+         endpoint: `${endpointKey}.${subKey}`,-        error: error.message,
++        error: getErrorMessage(error),
+         code: knownError?.code,
+         solution: knownError?.solution,
+         params,
+@@ -158,7 +159,7 @@
+       const enhancedError = new Error(
+         knownError ? 
+           `${knownError.message} - ${knownError.description}\nحل مقترح: ${knownError.solution}` :-          `خطأ في تنفيذ الطلب: ${error.message}`
++          `خطأ في تنفيذ الطلب: ${getErrorMessage(error)}`
+       );
+ 
+       throw enhancedError;
+--- a/src/services/batchProcessor.ts
++++ b/src/services/batchProcessor.ts
+@@ -5,6 +5,7 @@
+ import logger from '../config/logger';
+ import DatabaseManager from '../config/dbManager';
+ import type { DocumentInterface } from '../types/index';
++import { getErrorMessage } from '../utils/errorHelper';
+ 
+ interface BatchProgress {
+   total: number;
+@@ -109,11 +110,11 @@
+             failed++;
+             errors.push({
+               id: doc.id,-              error: error.message
++              error: getErrorMessage(error)
+             });
+             logger.error('Failed to process document', {
+               documentId: doc.id,-              error: error.message
++              error: getErrorMessage(error)
+             });
+           } finally {
+             processed++;
+--- a/src/services/etaService.ts
++++ b/src/services/etaService.ts
+@@ -3,6 +3,7 @@
+ import config from '../config';
+ import logger from '../config/logger';
+ import { DatabaseManager } from './databaseManager';
++import { getErrorMessage } from '../utils/errorHelper';
+ 
+ /**
+  * Interface for invoice filter criteria
+@@ -51,7 +52,8 @@
+                 }
+             });
+             return true;
++        } catch (error: unknown) {
++    const err: any = error;
+             logger.error('Connection test failed:', error);
+             return false;
+         }
+@@ -132,7 +134,7 @@
+                     data: error.response.data
+                 });
+             }-            throw new Error(`Failed to fetch invoices: ${error.message}`);
++            throw new Error(`Failed to fetch invoices: ${getErrorMessage(error)}`);
+         }
+     }
+ 
+@@ -203,7 +205,8 @@
+ 
+             // إذا لم يوجد توكن أو انتهت صلاحيته، طلب توكن جديد
+             return await this.authenticate();-        } catch (error) {
++        } catch (error: unknown) {
++    const err: any = error;
+             throw error;
+         }
+     }
+@@ -320,7 +323,7 @@
+                     data: error.response.data
+                 });
+             }
++            throw new Error(`Failed to fetch invoice details: ${getErrorMessage(error)}`);
+         }
+     }
+ 
+@@ -355,7 +358,7 @@
+                     data: error.response.data
+                 });
+             }
++            throw new Error(`Failed to download invoice PDF: ${getErrorMessage(error)}`);
+         }
+     }
+ 
+@@ -379,7 +382,7 @@
+             return zipBuffer;
+         } catch (error: any) {
+             logger.error('Failed to download multiple invoices:', error);-            throw new Error(`Failed to download multiple invoices: ${error.message}`);
++            throw new Error(`Failed to download multiple invoices: ${getErrorMessage(error)}`);
+         }
+     }
+ 
+@@ -435,7 +438,7 @@
+             }
+             return {
+                 success: false,-                error: error.message || 'Failed to validate company with ETA'
++                error: getErrorMessage(error) || 'Failed to validate company with ETA'
+             };
+         }
+     }
+--- a/src/services/syncService.ts
++++ b/src/services/syncService.ts
+@@ -3,6 +3,7 @@
+ import DatabaseManager from '../config/dbManager';
+ import logger from '../../config/logger';
+ import { Subject } from 'rxjs';
++import { getErrorMessage } from '../utils/errorHelper';
+ 
+ export interface SyncProgress {
+   status: 'running' | 'completed' | 'error';
+@@ -118,7 +119,7 @@
+       progress = {
+         ...progress,
+         status: 'error',-        error: error.message
++        error: getErrorMessage(error)
+       };
+       this.progressSubject.next(progress);
+       
+--- a/src/services/tokenManager.ts
++++ b/src/services/tokenManager.ts
+@@ -1,6 +1,7 @@
+ import axios from 'axios';
+ import { PrismaClient, Settings } from '@prisma/client';
+ import logger from '../config/logger';
++import { getErrorMessage } from '../utils/errorHelper';
+ 
+ interface TokenInfo {
+   token: string;
+@@ -119,10 +120,10 @@
+       return access_token;
+     } catch (error: any) {
+       logger.error('Failed to refresh token', {-        error: error.message,
++        error: getErrorMessage(error),
+         clientId: settings.clientId
+       });-      throw new Error('Failed to refresh token: ' + error.message);
++      throw new Error('Failed to refresh token: ' + getErrorMessage(error));
+     }
+   }
+ 
+--- a/src/services/validationService.ts
++++ b/src/services/validationService.ts
+@@ -3,6 +3,7 @@
+ import addFormats from 'ajv-formats';
+ import ajvErrors from 'ajv-errors';
+ import logger from '../config/logger';
++import { getErrorMessage } from '../utils/errorHelper';
+ 
+ /**
+  * خدمة للتحقق من صحة البيانات باستخدام JSON Schema
+@@ -69,7 +70,7 @@
+   private formatErrors(errors: any[]): string[] {
+     return errors.map(error => {
+       const field = error.instancePath || 'document';-      const message = error.message || 'Invalid value';
++      const message = getErrorMessage(error) || 'Invalid value';
+       
+       // تحسين رسائل الخطأ
+       switch (error.keyword) {
+@@ -85,7 +86,7 @@
+           return `قيمة ${field} يجب أن تكون واحدة من: ${error.params.allowedValues.join(', ')}`;
+         case 'maximum':
+         case 'minimum':-          return `قيمة ${field} ${error.message}`;
++          return `قيمة ${field} ${getErrorMessage(error)}`;
+         default:
+           return `${field}: ${message}`;
+       }
+--- a/src/services/api/routes/invoices.ts
++++ b/src/services/api/routes/invoices.ts
+@@ -1,6 +1,7 @@
+ import express from 'express';
+ import { DatabaseService } from '../../database/DatabaseService';
+ import logger from '../../../config/logger';
++import { getErrorMessage } from '../../../utils/errorHelper';
+ 
+ export default function invoicesRouter(db: DatabaseService) {
+   const router = express.Router();
+@@ -15,7 +16,7 @@
+         data: invoices,
+       });
+     } catch (error: unknown) {-      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ غير متوقع';
++      const errorMsg = error instanceof Error ? getErrorMessage(error) : 'حدث خطأ غير متوقع';
+       logger.error('Error fetching invoices', { error: errorMsg });
+       res.status(500).json({
+         status: 'error',
+@@ -34,7 +35,7 @@
+         data: result,
+       });
+     } catch (error: unknown) {-      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ في إنشاء الفاتورة';
++      const errorMsg = error instanceof Error ? getErrorMessage(error) : 'حدث خطأ في إنشاء الفاتورة';
+       logger.error('Error creating invoice', { error: errorMsg, invoice: req.body });
+       res.status(400).json({
+         status: 'error',
+@@ -60,7 +61,7 @@
+     } catch (error) {
+       return res.status(500).json({
+         status: 'error',-        message: error.message,
++        message: getErrorMessage(error),
+       });
+     }
+   });
+@@ -77,7 +78,7 @@
+     } catch (error) {
+       res.status(400).json({
+         status: 'error',-        message: error.message,
++        message: getErrorMessage(error),
+       });
+     }
+   });
+@@ -93,7 +94,7 @@
+     } catch (error) {
+       res.status(400).json({
+         status: 'error',
++        message: getErrorMessage(error),
+       });
+     }
+   });
+@@ -109,7 +110,7 @@
+     } catch (error) {
+       res.status(500).json({
+         status: 'error',-        message: error.message,
++        message: getErrorMessage(error),
+       });
+     }
+   });
+@@ -125,7 +126,7 @@
+     } catch (error) {
+       res.status(500).json({
+         status: 'error',-        message: error.message,
++        message: getErrorMessage(error),
+       });
+     }
+   });
+--- a/src/services/permissions/AdvancedPermissionsService.fixed.ts
++++ b/src/services/permissions/AdvancedPermissionsService.fixed.ts
+@@ -12,7 +12,7 @@
+ } from './types';
+ import { Permission } from './permissions';
+ import { getErrorMessage } from '../../utils/errorHelper';-import { PermissionUtils } from './PermissionUtils';
++import { PermissionUtils } from './permissionUtils';
+ 
+ @injectable()
+ export class AdvancedPermissionsService {
+--- a/src/services/permissions/AdvancedPermissionsService.ts
++++ b/src/services/permissions/AdvancedPermissionsService.ts
+@@ -12,7 +12,7 @@
+ } from './types';
+ import { Permission } from './permissions';
+ import { getErrorMessage } from '../../utils/errorHelper';-import { PermissionUtils } from './PermissionUtils';
++import { PermissionUtils } from './permissionUtils';
+ 
+ @injectable()
+ export class AdvancedPermissionsService {
+--- a/src/services/permissions/AdvancedPermissionsServiceV3.ts
++++ b/src/services/permissions/AdvancedPermissionsServiceV3.ts
+@@ -10,6 +10,7 @@
+   UserGroup 
+ } from './types';
+ import { PermissionUtils } from './permissionUtils';
++import { getErrorMessage } from '../../utils/errorHelper';
+ 
+ @injectable()
+ export class AdvancedPermissionsService {
+@@ -97,7 +98,7 @@
+       logger.error('خطأ في التحقق من الصلاحيات', {
+         userId,
+         permission,-        error: error instanceof Error ? error.message : String(error)
++        error: error instanceof Error ? getErrorMessage(error) : String(error)
+       });
+       return false;
+     }
+--- a/src/services/permissions/PermissionsController.ts
++++ b/src/services/permissions/PermissionsController.ts
+@@ -3,6 +3,7 @@
+ import { AdvancedPermissionsService } from './AdvancedPermissionsServiceV2';
+ import { Permission } from './permissions';
+ import { 
++import { getErrorMessage } from '../../utils/errorHelper';
+   CreateRoleRequest, 
+   UpdateRoleRequest,
+   CreateUserGroupRequest,
+@@ -23,7 +24,7 @@
+       res.status(201).json(role);
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -38,7 +39,7 @@
+       res.json(role);
+     } catch (error) {
+       if (error instanceof Error) {
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -52,7 +53,7 @@
+       res.status(204).send();
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -67,7 +68,7 @@
+       res.status(201).json(group);
+     } catch (error) {
+       if (error instanceof Error) {
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -82,7 +83,7 @@
+       res.json(group);
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -96,7 +97,7 @@
+       res.status(204).send();
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -111,7 +112,7 @@
+       res.status(204).send();
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -125,7 +126,7 @@
+       res.status(204).send();
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -142,7 +143,7 @@
+       res.json({ hasPermission });
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+@@ -156,7 +157,7 @@
+       res.json(permissions);
+     } catch (error) {
+       if (error instanceof Error) {-        res.status(400).json({ message: error.message });
++        res.status(400).json({ message: getErrorMessage(error) });
+       } else {
+         res.status(500).json({ message: 'حدث خطأ داخلي' });
+       }
+--- a/src/services/security/AuthMiddleware.ts
++++ b/src/services/security/AuthMiddleware.ts
+@@ -27,7 +27,7 @@
+           });
+       }
+     } catch (error: unknown) {
++      const errorMsg = error instanceof Error ? getErrorMessage(error) : 'خطأ في المصادقة';
+       return res.status(401).json({
+         status: 'error',
+         message: 'خطأ في المصادقة',
+@@ -55,6 +55,7 @@
+ 
+   try {
+     import { JwtPayload } from '../../types/jwt';
++import { getErrorMessage } from '../../utils/errorHelper';
+     const decoded = jwt.verify(token, secret) as JwtPayload;
+     req.user = {
+       id: decoded.id,
+@@ -67,7 +68,7 @@
+     return res.status(401).json({
+       status: 'error',
+       message: 'رمز JWT غير صالح',
++      error: getErrorMessage(error),
+     });
+   }
+ };
+--- a/src/services/sync/SystemSyncService.ts
++++ b/src/services/sync/SystemSyncService.ts
+@@ -3,6 +3,7 @@
+ import logger from '../../config/logger';
+ import { APIServer } from '../api/APIServer';
+ import WebSocket from 'ws';
++import { getErrorMessage } from '../../utils/errorHelper';
+ 
+ export interface SyncTarget {
+   id: string;
+@@ -137,7 +138,7 @@
+   logger.info('تمت المزامنة بنجاح', { targetId });
+     } catch (error) {
+       target.status = 'error';-      target.error = error.message;
++      target.error = getErrorMessage(error);
+       this.emit('sync_error', { target, error });
+   logger.error('فشل في المزامنة', { targetId, error });
+     }
+--- a/src/utils/errorHelper.ts
++++ b/src/utils/errorHelper.ts
+@@ -1,3 +1,4 @@
++import { getErrorMessage } from 'errorHelper';
+ export function getErrorMessage(err: unknown): string {
+   if (err instanceof Error) {
+     return err.message;
+--- a/tests/integration/api.test.ts
++++ b/tests/integration/api.test.ts
+@@ -4,6 +4,7 @@
+ import { mockEtaResponses } from '../mocks/etaApiMocks';
+ import nock from 'nock';
+ import { expect } from 'chai';
++import { getErrorMessage } from '../../src/utils/errorHelper';
+ 
+ describe('API Integration Tests', () => {
+   let apiService: APIService;
+@@ -56,7 +57,7 @@
+         });
+         expect.fail('Should have thrown an error');
+       } catch (error: any) {-        expect(error.message).to.include('Invalid credentials');
++        expect(getErrorMessage(error)).to.include('Invalid credentials');
+       }
+     });
+   });
+@@ -118,7 +119,7 @@
+         });
+         expect.fail('Should have thrown an error');
+       } catch (error: any) {
++        expect(getErrorMessage(error)).to.include('validation failed');
+       }
+     });
+   });
+@@ -163,7 +164,7 @@
+         await apiService.executeRequest('documents', 'search');
+         expect.fail('Should have thrown an error');
+       } catch (error: any) {-        expect(error.message).to.include('Network error');
++        expect(getErrorMessage(error)).to.include('Network error');
+       }
+     });
+ 
+@@ -176,7 +177,7 @@
+         await apiService.executeRequest('documents', 'search');
+         expect.fail('Should have thrown an error');
+       } catch (error: any) {-        expect(error.message).to.include('Rate limit exceeded');
++        expect(getErrorMessage(error)).to.include('Rate limit exceeded');
+       }
+     });
+   });
+--- a/tests/unit/etaService.test.ts
++++ b/tests/unit/etaService.test.ts
+@@ -24,6 +24,7 @@
+ import ETAService from '../../src/services/etaService';
+ import DatabaseManager from '../../src/config/dbManager';
+ import type { ETAInvoiceRequest, ETAResponse, ETASettings } from '../../src/types';
++import { getErrorMessage } from '../../src/utils/errorHelper';
+ 
+ interface ETAServicePrivate extends ETAService {
+   authenticationInProgress: boolean;
+@@ -536,7 +537,7 @@
+             await etaService['getValidToken']();
+             fail('Expected an error but none was thrown');
+           } catch (error: any) {-            expect(error.message).toBe('Failed to authenticate with ETA');
++            expect(getErrorMessage(error)).toBe('Failed to authenticate with ETA');
+           }
+ 
+           // Verify that authentication state is properly reset
+@@ -567,7 +568,7 @@
+             await etaService['authenticate']();
+             fail('Expected an error but none was thrown');
+           } catch (error: any) {-            expect(error.message).toBe('Failed to authenticate with ETA');
++            expect(getErrorMessage(error)).toBe('Failed to authenticate with ETA');
+           }
+         });
+ 
+@@ -635,7 +636,7 @@
+             await etaService['authenticate']();
+             fail('Expected an error but none was thrown');
+           } catch (error: any) {
++            expect(getErrorMessage(error)).toBe('Failed to authenticate with ETA');
+             expect(error.cause?.response?.status).toBe(429);
+           }
+         });
+@@ -668,7 +669,7 @@
+             await etaService['authenticate']();
+             fail('Expected an error but none was thrown');
+           } catch (error: any) {
++            expect(getErrorMessage(error)).toBe('Failed to authenticate with ETA');
+             expect(error.cause?.response?.status).toBe(500);
+           }
+ 
+@@ -703,7 +704,7 @@
+             await etaService['authenticate']();
+             fail('Expected an error but none was thrown');
+           } catch (error: any) {
++            expect(getErrorMessage(error)).toBe('Failed to authenticate with ETA');
+           }
+         });
+ 
+@@ -845,7 +846,7 @@
+               await etaService['getValidToken']();
+               fail('Expected an error but none was thrown');
+             } catch (error: any) {
++              expect(getErrorMessage(error)).toBe('Invalid API version: invalid-version');
+             }
+           });
+         });
+--- a/../electron/main.ts
++++ b/../electron/main.ts
+@@ -7,6 +7,7 @@
+ import { createMainMenu } from './menu';
+ import { setupIpcHandlers } from './services/ipc';
+ import { Logger } from './services/logger';
++import { getErrorMessage } from '../backend/src/utils/errorHelper';
+ 
+ let mainWindow: BrowserWindow | null = null;
+ let dbService: DatabaseService | null = null;
+@@ -113,7 +114,7 @@
+     setupIpcHandlers();
+   } catch (error) {
+     if (error instanceof Error) {
++      console.error('Error initializing app:', getErrorMessage(error));
+       dialog.showErrorBox('Initialization Error', 'Failed to initialize the application.');
+     }
+     app.quit();
+--- a/../electron/services/database.ts
++++ b/../electron/services/database.ts
+@@ -3,6 +3,7 @@
+ import * as path from 'path';
+ import * as fs from 'fs';
+ import { promisify } from 'util';
++import { getErrorMessage } from '../../backend/src/utils/errorHelper';
+ 
+ export class DatabaseService {
+   private static instance: DatabaseService;
+@@ -173,7 +174,7 @@
+       return true;
+     } catch (error) {
+       if (error instanceof Error) {
++        console.error('Backup creation failed:', getErrorMessage(error));
+       }
+       return false;
+     }
+--- a/../electron/services/ipc.ts
++++ b/../electron/services/ipc.ts
+@@ -23,6 +23,7 @@
+ import { DatabaseService } from './database';
+ import { BackupService } from './backup';
+ import '../electron/services/ipc-switch-company';
++import { getErrorMessage } from '../../backend/src/utils/errorHelper';
+ 
+ export function setupIpcHandlers(): void {
+   // Handle database queries
+@@ -33,7 +34,7 @@
+       return { success: true, data: result };
+     } catch (error) {
+       if (error instanceof Error) {
++        return { success: false, error: getErrorMessage(error) };
+       }
+       return { success: false, error: 'Unknown database error' };
+     }
+@@ -48,7 +49,7 @@
+       return { success: true, path: backupPath };
+     } catch (error) {
+       if (error instanceof Error) {
++        return { success: false, error: getErrorMessage(error) };
+       }
+       return { success: false, error: 'Unknown backup error' };
+     }
+@@ -68,10 +69,10 @@
+       _event.reply('fromMain', { channel: args.channel, data: response });
+     } catch (error) {
+       if (error instanceof Error) {
++        console.error(`Error handling IPC message on channel ${args.channel}:`, getErrorMessage(error));
+         _event.reply('fromMain', { 
+           channel: args.channel, 
++          error: getErrorMessage(error) 
+         });
+       }
+     }
+--- a/../electron/utils/logger.ts
++++ b/../electron/utils/logger.ts
+@@ -1,6 +1,7 @@
+ import { app } from 'electron';
+ import * as path from 'path';
+ import * as fs from 'fs';
++import { getErrorMessage } from '../../backend/src/utils/errorHelper';
+ 
+ class Logger {
+   private logPath: string;
+@@ -19,7 +20,7 @@
+   }
+ 
+   error(message: string, error?: Error) {
++    const errorMessage = error ? `${message}: ${getErrorMessage(error)}\n${error.stack}` : message;
+     this.log(errorMessage, 'error');
+   }
+ }

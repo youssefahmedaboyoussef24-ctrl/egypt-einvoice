@@ -1,0 +1,174 @@
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-18T12:45:05.449Z"}
+{"clientId":"test-client","error":"Cannot read properties of undefined (reading 'data')","level":"error","message":"Failed to refresh token","timestamp":"2025-10-18T12:45:05.460Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-18T12:45:05.525Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-18T12:45:05.529Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-18T12:55:56.792Z"}
+{"clientId":"test-client","error":"Cannot read properties of undefined (reading 'data')","level":"error","message":"Failed to refresh token","timestamp":"2025-10-18T12:55:56.806Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-18T12:55:56.850Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-18T12:55:56.855Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T12:57:50.439Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T12:57:50.446Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T12:57:50.447Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T14:58:35.334Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T14:58:35.342Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T14:58:35.343Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T15:02:06.606Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T15:02:06.617Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T15:02:06.634Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T15:08:50.992Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T15:08:51.008Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T15:08:51.010Z"}
+{"level":"info","message":"New WebSocket connection established","timestamp":"2025-10-18T15:10:40.166Z"}
+{"level":"info","message":"Client disconnected","timestamp":"2025-10-18T15:11:39.833Z"}
+{"level":"info","message":"New WebSocket connection established","timestamp":"2025-10-18T21:25:09.603Z"}
+{"level":"info","message":"Client disconnected","timestamp":"2025-10-18T21:37:17.525Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T21:44:37.013Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T21:44:37.070Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T21:44:37.100Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T22:03:10.262Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T22:03:10.570Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T22:03:10.572Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T22:27:43.905Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T22:27:43.912Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T22:27:43.914Z"}
+{"level":"info","message":"New WebSocket connection established","timestamp":"2025-10-18T22:28:08.738Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T22:35:51.863Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T22:35:51.874Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T22:35:51.877Z"}
+{"level":"info","message":"New WebSocket connection established","timestamp":"2025-10-18T22:36:05.334Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-18T22:39:09.226Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-18T22:39:09.239Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-18T22:39:09.241Z"}
+{"level":"info","message":"New WebSocket connection established","timestamp":"2025-10-18T22:39:16.007Z"}
+{"level":"info","message":"🚀 Server running on port 3000 in development mode","timestamp":"2025-10-19T07:09:53.369Z"}
+{"level":"info","message":"Health check: http://localhost:3000/health","timestamp":"2025-10-19T07:09:53.375Z"}
+{"level":"info","message":"API Documentation: http://localhost:3000/api-docs","timestamp":"2025-10-19T07:09:53.376Z"}
+{"level":"info","message":"New WebSocket connection established","timestamp":"2025-10-19T07:10:27.226Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:17:52.262Z"}
+{"clientId":"test-client","error":"Cannot read properties of undefined (reading 'data')","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:17:52.301Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:17:52.356Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:17:52.395Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:19:27.098Z"}
+{"clientId":"test-client","error":"Cannot read properties of undefined (reading 'data')","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:19:27.151Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:19:27.202Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:19:27.222Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:20:33.162Z"}
+{"clientId":"test-client","error":"Cannot read properties of undefined (reading 'data')","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:20:33.215Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:20:33.256Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:20:33.274Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:22:41.983Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:22:42.015Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:22:42.054Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:22:42.077Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:25:08.235Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:25:08.263Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:25:08.299Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:25:08.320Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:31:07.899Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:31:07.922Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:31:07.962Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:31:07.990Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:41:06.871Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:41:06.898Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:41:06.949Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:41:06.989Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:42:30.380Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:42:30.400Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:42:30.437Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:42:30.514Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:44:39.794Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:44:39.843Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:44:39.927Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:44:39.960Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:45:36.665Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:45:36.714Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:45:36.747Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:45:36.769Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:47:24.092Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:47:24.273Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:47:24.326Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:47:24.385Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:48:24.729Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:48:24.779Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:48:24.809Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:48:24.833Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:49:35.571Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:49:35.613Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:49:35.648Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:49:35.671Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:50:29.937Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:50:30.047Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:50:30.220Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:50:30.331Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:51:47.949Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:51:48.137Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:51:48.233Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:51:48.322Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:54:42.142Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:54:42.181Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:54:42.211Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:54:42.240Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:55:42.073Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:55:42.110Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:55:42.144Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:55:42.175Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:57:04.039Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:57:04.061Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:57:04.088Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:57:04.133Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:58:29.873Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:58:29.916Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T20:58:29.976Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T20:58:30.057Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:00:08.390Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:00:08.413Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T21:00:08.445Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:00:08.476Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:01:58.220Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:01:58.258Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T21:01:58.298Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:01:58.323Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:03:03.353Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:03:03.386Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T21:03:03.429Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:03:03.459Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:04:08.110Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:04:08.133Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T21:04:08.163Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:04:08.203Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:54:33.914Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:54:33.947Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-24T21:54:33.969Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-24T21:54:33.980Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:04:08.146Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:04:08.162Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T00:04:08.168Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:04:08.278Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:09:03.731Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:09:03.747Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T00:09:03.752Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:09:03.806Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:11:30.646Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:11:30.660Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T00:11:30.664Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:11:30.720Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:20:12.635Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:20:12.646Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T00:20:12.668Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:20:12.717Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:21:54.539Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:21:54.549Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T00:21:54.552Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:21:54.618Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:23:19.227Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:23:19.510Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T00:23:19.515Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:23:19.570Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:31:05.442Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:31:05.455Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T00:31:05.467Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T00:31:05.504Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T12:42:47.351Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T12:42:47.362Z"}
+{"clientId":"test-client","error":"Network error","level":"error","message":"Failed to refresh token","timestamp":"2025-10-25T12:42:47.369Z"}
+{"clientId":"test-client","level":"info","message":"Token refreshed successfully","timestamp":"2025-10-25T12:42:47.409Z"}

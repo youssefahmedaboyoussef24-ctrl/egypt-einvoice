@@ -1,0 +1,10 @@
+{
+  "devDependencies": {
+    "@types/electron": "^1.6.12",
+    "@types/minimatch": "^6.0.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@types/sqlite3": "^5.1.0",
+    "electron": "^38.4.0"
+  }
+}

@@ -1,4 +1,21 @@
-import { Settings } from '@prisma/client';
+
+// Define a local Settings type or import from generated Prisma types if available
+interface Settings {
+    id: number;
+    companyId: number;
+    language: string | null;
+    theme: string | null;
+    currency: string | null;
+    clientId: string | null;
+    clientSecret: string | null;
+    apiVersion: string | null;
+    token: string | null;
+    tokenExpiry: Date | null;
+    lastSync: Date | null;
+    syncedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+}
 import axios, { AxiosInstance } from 'axios';
 import config from '../config';
 import logger from '../config/logger';
@@ -24,11 +41,11 @@ interface InvoiceFilterCriteria {
  * ETA Service for handling communication with Egyptian Tax Authority
  * خدمة التواصل مع منظومة الضرائب المصرية
  */
-export class ETAService {
-    private static instance: ETAService | null = null;
+export default class ETAService {
+    protected static instance: ETAService | null = null;
     private secureAxios: AxiosInstance;
 
-    private constructor() {
+    protected constructor() {
         this.secureAxios = axios.create({
             baseURL: config.etaApiUrl,
             timeout: 30000,
@@ -76,7 +93,7 @@ export class ETAService {
                 throw new Error('ETA settings not found');
             }
 
-            const apiUrl = settings.apiVersion === 'v0.9' ? 'https://api.eta.gov.eg' : 'https://api.eta.gov.eg';
+            const apiUrl = settings.apiVersion === 'v0.9' ? 'https://api.preprod.eta.gov.eg' : 'https://api.eta.gov.eg';
             const params = new URLSearchParams();
 
             // إضافة معايير الفلترة
@@ -92,7 +109,7 @@ export class ETAService {
             params.append('pageSize', String(filters.pageSize || 50));
             params.append('pageNumber', String(filters.page || 1));
 
-            const url = `${apiUrl}/api/v1.0/documentsubmissions?${params.toString()}`;
+            const url = `${apiUrl}/api/${settings.apiVersion}/documentsubmissions?${params.toString()}`;
 
             const response = await this.secureAxios.get(url, {
                 headers: {
@@ -136,76 +153,81 @@ export class ETAService {
         }
     }
 
+    private authenticationInProgress: boolean = false;
+    private authenticationPromise: Promise<string> | null = null;
     private async authenticate(): Promise<string> {
-        try {
-            const prisma = DatabaseManager.getInstance().getPrismaClient();
-            const settings: Settings | null = await prisma.settings.findFirst();
-
-            if (!settings || !settings.clientId || !settings.clientSecret) {
-                throw new Error('ETA credentials are not set');
-            }
-
-            const apiUrl = 'https://id.eta.gov.eg';
-            const params = new URLSearchParams();
-            params.append('client_id', settings.clientId);
-            params.append('client_secret', settings.clientSecret);
-            params.append('grant_type', 'client_credentials');
-
-            const response = await axios.post(
-                `${apiUrl}/connect/token`,
-                params,
-                {
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    }
-                }
-            );
-
-            const { access_token, expires_in } = response.data;
-            const expiryDate = new Date(Date.now() + expires_in * 1000);
-
-            await prisma.settings.update({
-                where: { id: settings.id },
-                data: {
-                    token: access_token,
-                    tokenExpiry: expiryDate
-                }
-            });
-
-            return access_token;
-        } catch (error: any) {
-            logger.error('Authentication failed:', error);
-            throw new Error('Failed to authenticate with ETA');
+        if (this.authenticationInProgress && this.authenticationPromise) {
+            return this.authenticationPromise;
         }
+        this.authenticationInProgress = true;
+        this.authenticationPromise = (async () => {
+            try {
+                const prisma = DatabaseManager.getInstance().getPrismaClient();
+                const settings: Settings | null = await prisma.settings.findFirst();
+                if (!settings || !settings.clientId || !settings.clientSecret) {
+                    throw new Error('ETA credentials are not set');
+                }
+                const isV09 = settings.apiVersion === 'v0.9';
+                const apiUrl = isV09 ? 'https://api.preprod.eta.gov.eg/identity' : 'https://id.eta.gov.eg';
+                const params = new URLSearchParams();
+                params.append('client_id', settings.clientId);
+                params.append('client_secret', settings.clientSecret);
+                params.append('grant_type', 'client_credentials');
+                if (isV09) {
+                    params.append('scope', 'InvoicingAPI');
+                }
+                const response = await axios.post(
+                    `${apiUrl}/connect/token`,
+                    params,
+                    {
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        }
+                    }
+                );
+                if (!response.data || !response.data.access_token) {
+                    throw new Error('Failed to authenticate with ETA');
+                }
+                const { access_token, expires_in } = response.data;
+                const expiryDate = new Date(Date.now() + expires_in * 1000);
+                await prisma.settings.update({
+                    where: { id: settings.id },
+                    data: {
+                        token: access_token,
+                        tokenExpiry: expiryDate
+                    }
+                });
+                return access_token;
+            } catch (error: any) {
+                logger.error('Authentication failed:', error);
+                throw new Error('Failed to authenticate with ETA');
+            } finally {
+                this.authenticationInProgress = false;
+                this.authenticationPromise = null;
+            }
+        })();
+        return this.authenticationPromise;
     }
 
-    private async getValidToken(): Promise<string> {
-        try {
-            const prisma = DatabaseManager.getInstance().getPrismaClient();
-            const settings: Settings | null = await prisma.settings.findFirst();
-            
-            if (!settings || !settings.apiVersion) {
-                throw new Error('ETA settings not found');
-            }
-            
-            // إذا كانت v0.9 لا تحتاج توكن
-            if (settings.apiVersion === 'v0.9') {
-                return 'NO_TOKEN_REQUIRED_V0.9';
-            }
-
-            // إذا كان هناك توكن صالح وصلاحيته لم تنتهِ
-            if (settings.token && settings.tokenExpiry) {
-                const expiryDate = new Date(settings.tokenExpiry);
-                if (expiryDate > new Date()) {
-                    return settings.token;
-                }
-            }
-
-            // إذا لم يوجد توكن أو انتهت صلاحيته، طلب توكن جديد
-            return await this.authenticate();
-        } catch (error) {
-            throw error;
+    protected async getValidToken(): Promise<string> {
+        const prisma = DatabaseManager.getInstance().getPrismaClient();
+        const settings: Settings | null = await prisma.settings.findFirst();
+        if (!settings || !settings.apiVersion) {
+            throw new Error('ETA settings not found');
         }
+        if (settings.apiVersion === 'v0.9') {
+            return 'NO_TOKEN_REQUIRED_V0.9';
+        }
+        if (!settings.clientId || !settings.clientSecret) {
+            throw new Error('ETA credentials are not set');
+        }
+        if (settings.token && settings.tokenExpiry) {
+            const expiryDate = new Date(settings.tokenExpiry);
+            if (expiryDate > new Date()) {
+                return settings.token;
+            }
+        }
+        return await this.authenticate();
     }
 
     public async submitDocument(document: any): Promise<any> {
@@ -440,5 +462,3 @@ export class ETAService {
         }
     }
 }
-
-export default ETAService;

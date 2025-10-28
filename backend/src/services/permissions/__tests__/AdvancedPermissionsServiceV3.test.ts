@@ -1,15 +1,15 @@
+import { UserGroup, Role } from '../types';
 import { AdvancedPermissionsService } from '../AdvancedPermissionsServiceV3';
 import { PrismaClient } from '@prisma/client';
 import { Permission } from '../permissions';
 import { mock } from 'jest-mock-extended';
-import { UserGroup, Role } from '../types';
 
 describe('AdvancedPermissionsService', () => {
   let service: AdvancedPermissionsService;
-  let prisma: PrismaClient;
+  let prisma: any;
 
   beforeEach(() => {
-    prisma = mock<PrismaClient>();
+    prisma = require('jest-mock-extended').mockDeep();
     service = new AdvancedPermissionsService(prisma);
   });
 

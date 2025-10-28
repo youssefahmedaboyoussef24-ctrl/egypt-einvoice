@@ -12,7 +12,7 @@ import type {
 } from './types';
 import { Permission } from './permissions';
 import { getErrorMessage } from '../../utils/errorHelper';
-import { PermissionUtils } from './PermissionUtils';
+import { PermissionUtils } from './permissionUtils';
 
 @injectable()
 export class AdvancedPermissionsService {
@@ -27,13 +27,18 @@ export class AdvancedPermissionsService {
   }
   
   constructor(
-    @inject('PrismaClient') private readonly prismaClient: PrismaClient,
-    @inject('SecureLocalStorageService') private readonly storage: SecureLocalStorageService
+    prismaClient: PrismaClient,
+    storage: SecureLocalStorageService
   ) {
+    this.prismaClient = prismaClient;
+    this.storage = storage;
     if (!AdvancedPermissionsService.instance) {
       AdvancedPermissionsService.setInstance(this);
     }
   }
+
+  private readonly prismaClient: PrismaClient;
+  private readonly storage: SecureLocalStorageService;
 
   public static getInstance(): AdvancedPermissionsService {
     if (!AdvancedPermissionsService.instance) {
@@ -66,8 +71,7 @@ export class AdvancedPermissionsService {
     try {
       await Promise.all([
         this.loadRoles(),
-        this.loadUserGroups(),
-        this.loadUserPermissions()
+        this.loadUserGroups()
       ]);
       logger.info('Permission system initialized successfully');
     } catch (error: unknown) {
@@ -112,6 +116,63 @@ export class AdvancedPermissionsService {
     }
   }
 
+  private async loadUserPermissions(userId: number): Promise<void> {
+    try {
+      // Clear existing permissions
+      this.userPermissions.clear();
+      
+      // Load all active users
+      const users = await this.prismaClient.user.findMany({
+        where: { isActive: true },
+        select: { id: true }
+      });
+
+      // Load permissions for each user
+      for (const user of users) {
+        const permissions = await this.loadPermissionsForUser(user.id);
+        this.userPermissions.set(user.id.toString(), permissions);
+      }
+    } catch (error: unknown) {
+      const errorMsg = getErrorMessage(error);
+      logger.error('Failed to load user permissions', { error: errorMsg });
+      throw error;
+    }
+  }
+
+  private validateConstraint(constraint: PermissionConstraint, context: PermissionContext): boolean {
+    // Base case: direct permission without constraints
+    if (!constraint || constraint.type === 'direct') return true;
+
+    // Group-based permission
+    if (constraint.type === 'group') {
+      // Additional group-specific validation could be added here
+      return true;
+    }
+
+    // Check for specific constraints based on context
+    if (constraint.resource && context.resource) {
+      return constraint.resource === context.resource;
+    }
+
+    if (constraint.companyIds && context.companyId) {
+      return constraint.companyIds.includes(context.companyId);
+    }
+
+    // If constraints are defined but context is missing required values, deny access
+    if ((constraint.resource || constraint.companyIds) && !context.resource && !context.companyId) {
+      return false;
+    }
+
+    // Default to allowing if no constraints matched
+    return true;
+    if ((constraint.resource || constraint.companyIds) && !context.resource && !context.companyId) {
+      return false;
+    }
+
+    // Default allow if no specific constraints need to be checked
+    return true;
+  }
+
   private async loadUserGroups(): Promise<void> {
     try {
       const groups = await this.prismaClient.userGroup.findMany({
@@ -135,7 +196,7 @@ export class AdvancedPermissionsService {
           this.userGroups.set(group.id, {
             id: group.id,
             name: group.name,
-            description: group.description || undefined,
+            description: group.description || null,
             roles: group.roles.map(role => ({
               ...role,
               parsedPermissions: PermissionUtils.parsePermissions(role.permissions)
@@ -279,7 +340,8 @@ export class AdvancedPermissionsService {
         return false;
       }
 
-      return this.validateConstraint(constraint, context);
+      const defaultContext: PermissionContext = { resource: '', companyId: undefined, userId: userId.toString() };
+      return this.validateConstraint(constraint, context || defaultContext);
     } catch (error: unknown) {
       const errorMsg = getErrorMessage(error);
       logger.error('Error checking permission', { userId, permission, error: errorMsg });

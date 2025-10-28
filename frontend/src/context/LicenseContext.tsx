@@ -7,19 +7,8 @@ const VALID_LICENSE_KEY = "PRO-ACTIVATION-KEY-2024";
 const LicenseContext = createContext<LicenseContextType | undefined>(undefined);
 
 const getInitialLicense = (): License => {
-    try {
-        const item = window.localStorage.getItem('appLicense');
-        if (item) {
-            const parsed = JSON.parse(item);
-            if (parsed.status && parsed.invoiceCount !== undefined) {
-                 return parsed;
-            }
-        }
-    } catch (error) {
-        console.error("Error reading license from localStorage", error);
-    }
     return {
-        status: 'trial',
+        status: 'full',
         invoiceCount: 0,
     };
 };

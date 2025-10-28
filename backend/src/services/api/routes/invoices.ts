@@ -57,10 +57,12 @@ export default function invoicesRouter(db: DatabaseService) {
         status: 'success',
         data: invoice,
       });
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ غير متوقع';
+      logger.error('Error fetching invoice', { error: errorMsg, invoiceId: req.params.id });
       return res.status(500).json({
         status: 'error',
-        message: error.message,
+        message: errorMsg,
       });
     }
   });
@@ -74,10 +76,12 @@ export default function invoicesRouter(db: DatabaseService) {
         status: 'success',
         data: result,
       });
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ في تحديث الفاتورة';
+      logger.error('Error updating invoice', { error: errorMsg, invoiceId: req.params.id });
       res.status(400).json({
         status: 'error',
-        message: error.message,
+        message: errorMsg,
       });
     }
   });
@@ -90,10 +94,12 @@ export default function invoicesRouter(db: DatabaseService) {
         status: 'success',
         message: 'تم إلغاء الفاتورة بنجاح',
       });
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ في إلغاء الفاتورة';
+      logger.error('Error canceling invoice', { error: errorMsg, invoiceId: req.params.id });
       res.status(400).json({
         status: 'error',
-        message: error.message,
+        message: errorMsg,
       });
     }
   });
@@ -106,10 +112,12 @@ export default function invoicesRouter(db: DatabaseService) {
         status: 'success',
         data: status,
       });
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ في استعلام حالة الفاتورة';
+      logger.error('Error getting invoice status', { error: errorMsg, invoiceId: req.params.id });
       res.status(500).json({
         status: 'error',
-        message: error.message,
+        message: errorMsg,
       });
     }
   });
@@ -122,10 +130,12 @@ export default function invoicesRouter(db: DatabaseService) {
         status: 'success',
         data: result,
       });
-    } catch (error) {
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : 'حدث خطأ في إعادة إرسال الفاتورة';
+      logger.error('Error resending invoice', { error: errorMsg, invoiceId: req.params.id });
       res.status(500).json({
         status: 'error',
-        message: error.message,
+        message: errorMsg,
       });
     }
   });

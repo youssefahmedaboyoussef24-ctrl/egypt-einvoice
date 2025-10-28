@@ -29,17 +29,17 @@ const InvoicesListPage: React.FC<InvoicesListPageProps> = ({ invoices, onAddNew,
   const getStatusBadge = (status: InvoiceStatus) => {
     switch(status) {
       case InvoiceStatus.VALID:
-        return <Badge variant="success">{t('valid')}</Badge>;
+        return <Badge colorScheme="green">{t('valid')}</Badge>;
       case InvoiceStatus.SENT:
-        return <Badge variant="success">{t('sent')}</Badge>;
+        return <Badge colorScheme="green">{t('sent')}</Badge>;
       case InvoiceStatus.DRAFT:
-        return <Badge variant="default">{t('draft')}</Badge>;
+        return <Badge colorScheme="gray">{t('draft')}</Badge>;
       case InvoiceStatus.INVALID:
-        return <Badge variant="error">{t('invalid')}</Badge>;
+        return <Badge colorScheme="red">{t('invalid')}</Badge>;
       case InvoiceStatus.CANCELED:
-        return <Badge variant="warning">{t('canceled')}</Badge>;
+        return <Badge colorScheme="yellow">{t('canceled')}</Badge>;
       default:
-        return <Badge variant="default">{status}</Badge>;
+        return <Badge colorScheme="gray">{status}</Badge>;
     }
   }
 

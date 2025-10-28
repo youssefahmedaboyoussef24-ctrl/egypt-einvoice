@@ -20,7 +20,7 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
+      preload: path.join(__dirname, '../dist_electron/preload.js')
     },
   });
 
@@ -71,12 +71,14 @@ async function startBackendServer() {
     shell: true
   });
 
-  backend.stdout.on('data', (data) => {
-    console.log(`Backend: ${data}`);
+  backend.stdout.on('data', (data: Buffer) => {
+    // Forward stdout to console
+    console.log(`Backend stdout: ${data}`);
   });
 
-  backend.stderr.on('data', (data) => {
-    console.error(`Backend Error: ${data}`);
+  backend.stderr.on('data', (data: Buffer) => {
+    // Forward stderr to console
+    console.error(`Backend stderr: ${data}`);
   });
 
   // Wait for server to start

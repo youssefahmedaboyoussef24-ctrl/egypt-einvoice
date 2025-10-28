@@ -14,7 +14,7 @@ import etaRoutes from './routes/etaRoutes';
 import { errorHandler, notFound } from './middlewares/errorHandler';
 
 // Initialize express app
-const app = express();
+export const app = express();
 
 // Middleware
 app.use(helmet()); // Security headers

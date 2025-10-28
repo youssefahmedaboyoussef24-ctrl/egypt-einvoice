@@ -114,7 +114,7 @@ export const PurchasesReport: React.FC<PurchasesReportProps> = ({ onExport, isLo
     return [
       ...acc,
       ...vendor.categories.map((cat) => ({
-        name: \`\${vendor.name} - \${cat.category}\`,
+        name: `${vendor.name} - ${cat.category}`,
         size: cat.amount,
         vendor: vendor.name,
         category: cat.category,

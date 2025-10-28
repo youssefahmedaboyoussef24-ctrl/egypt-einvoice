@@ -1,0 +1,18 @@
+appId: com.ahmedmokhtar.einvoicing
+productName: نظام الفواتير الإلكترونية
+directories:
+  output: release
+files:
+  - "dist/**/*"
+  - "dist_electron/**/*"
+  - "package.json"
+portable: true
+win:
+  target: portable
+compression: maximum
+asar: true
+win:
+  target: 
+    - target: portable
+      arch:
+        - x64
